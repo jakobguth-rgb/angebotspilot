@@ -1,4 +1,4 @@
-const C="ap-1796992219",F=["./","index.html","manifest.webmanifest","icon-192.png","apple-touch-icon.png"],J="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+const C="ap-1796992220",F=["./","index.html","manifest.webmanifest","icon-192.png","apple-touch-icon.png"],J="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F).then(()=>c.add(new Request(J,{mode:"cors"})).catch(()=>{}))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
