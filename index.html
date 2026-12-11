@@ -274,9 +274,23 @@ main{padding-bottom:60px}
 }
 @media (max-width:380px){.lt{font-size:30px}.qa a,.qa button{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#spl{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(60% 45% at 50% 48%,#1d1d21 0%,#000 70%);animation:splOut .38s cubic-bezier(.4,0,.2,1) 1.22s forwards;pointer-events:none}
+#spl svg{width:min(34vw,150px);height:auto;overflow:visible;animation:splLift 1.6s cubic-bezier(.5,0,.1,1) forwards}
+#spl .o{fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:splDraw .6s cubic-bezier(.6,0,.2,1) .08s forwards}
+#spl .f{opacity:0;animation:splFill .38s ease-out .5s forwards}
+#spl .sh{transform:translateX(-70px);animation:splShine .5s cubic-bezier(.4,0,.2,1) .78s forwards}
+#spl .gl{opacity:0;transform-origin:50px 50px;animation:splGlow .9s ease-out .55s forwards}
+@keyframes splDraw{to{stroke-dashoffset:0}}
+@keyframes splFill{to{opacity:1}}
+@keyframes splShine{to{transform:translateX(80px)}}
+@keyframes splGlow{40%{opacity:.55}to{opacity:0;transform:scale(1.6)}}
+@keyframes splLift{0%{transform:translateY(14px) scale(.9);opacity:0}18%{opacity:1}62%{transform:translateY(0) scale(1);opacity:1}74%{transform:translateY(6px) scale(.97);opacity:1}86%{opacity:1}100%{transform:translateY(-62vh) scale(.7);opacity:0}}
+@keyframes splOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#spl{animation:splOut .3s ease .5s forwards!important}#spl *{animation:none!important}#spl .o{stroke-dashoffset:0}#spl .f{opacity:1}}
 </style>
 </head>
 <body>
+<div id="spl" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="spw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfcfd4"/></linearGradient><linearGradient id="sps" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="spg"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="spc"><path d="M50 19 L75.5 79.5 Q76.5 82 74 80.8 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z"/></clipPath></defs><circle class="gl" cx="50" cy="52" r="40" fill="url(#spg)"/><g class="f"><path d="M50 19 L75.5 79.5 Q76.5 82 74 80.8 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z" fill="url(#spw)"/><path d="M50 19 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z" fill="#000" opacity=".12"/></g><g clip-path="url(#spc)"><g transform="skewX(-18)"><rect class="sh" x="30" y="10" width="20" height="80" fill="url(#sps)"/></g></g><path class="o" pathLength="100" d="M50 19 L75.5 79.5 Q76.5 82 74 80.8 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z"/></svg></div>
 <header class="nav" id="nav"><div><button class="nb" id="bk" data-a="back" hidden></button></div><div class="tt" id="tt">Übersicht</div><div class="r" id="rb"></div></header>
 <main id="app"></main>
 <nav class="tabs" aria-label="Hauptmenü"><div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2e33"/><stop offset="1" stop-color="#050505"/></linearGradient><linearGradient id="lgw2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfcfd4"/></linearGradient></defs><rect width="100" height="100" rx="23" fill="url(#lgb2)"/><path d="M50 19 L75.5 79.5 Q76.5 82 74 80.8 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z" fill="url(#lgw2)" stroke="url(#lgw2)" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 19 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z" fill="#000" opacity=".12"/></svg>AngebotsPilot</div><div id="tabs"></div></nav>
@@ -891,6 +905,7 @@ document.addEventListener("change",e=>{const t=e.target;
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&SHEET)closeSheet()});
 
+setTimeout(()=>{const x=$("spl");if(x)x.remove()},1800);
 S=norm(loadLocal()||seed());try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}
 if(location.hash==="#portal"){V.mode="portal";V.n="pfind"}
 if(SA){PERR="nodb";DL={save:async o=>{const ty=/\.pdf$/i.test(o.filename)?"application/pdf":/\.zip$/i.test(o.filename)?"application/zip":"application/json";const bl=o.data instanceof Blob?o.data:new Blob([o.data],{type:ty});const f=new File([bl],o.filename,{type:ty});
