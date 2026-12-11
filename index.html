@@ -326,10 +326,22 @@ body.locked{overflow:hidden}
 .dots i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);transition:background .15s,box-shadow .15s}
 .dots i.on{background:#fff;box-shadow:inset 0 0 0 1.5px #fff;animation:dotOn .32s cubic-bezier(.3,.7,.2,1.6)}
 @keyframes dotOn{0%{transform:scale(.4)}100%{transform:scale(1)}}
-.dots.err{animation:shk .5s cubic-bezier(.36,.07,.19,.97)}
-.dots.err i{background:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.dots.err{animation:shk .6s cubic-bezier(.36,.07,.19,.97)}
+.dots.err i{background:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad),0 0 16px rgba(255,90,80,.75);animation:buzz .09s linear 6}
+@keyframes buzz{50%{transform:translateY(-1.5px) scale(1.08)}}
+.dots.good{animation:vib .3s linear}
+.dots.good i{background:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok),0 0 16px rgba(50,215,75,.7)}
+@keyframes vib{0%,100%{transform:none}15%{transform:translateX(-4px)}30%{transform:translateX(4px)}45%{transform:translateX(-3px)}60%{transform:translateX(3px)}75%{transform:translateX(-1px)}}
+.dw{position:relative}
+.lkl{position:absolute;left:50%;top:calc(50% + 15px);width:44px;height:44px;margin:-22px 0 0 -22px;opacity:0;transform:scale(.3)}
+.lkl svg{width:44px;height:44px;fill:none;stroke:var(--ok);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;filter:drop-shadow(0 0 10px rgba(50,215,75,.55))}
+.lkl .shk{transform-box:view-box;transform-origin:16px 11px}
+.lk.okk .lkl{animation:lkIn .34s cubic-bezier(.2,.9,.3,1.4) .3s forwards}
+.lk.okk .lkl .shk{animation:shOpen .38s cubic-bezier(.3,.7,.2,1.5) .62s forwards}
+@keyframes lkIn{to{opacity:1;transform:scale(1)}}
+@keyframes shOpen{to{transform:translateY(-2.5px) rotate(-32deg)}}
 @keyframes shk{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
-.dots.ok i{background:#fff;transition:transform .42s cubic-bezier(.6,0,.2,1),opacity .3s .3s}
+.dots.ok i{background:var(--ok);transition:transform .42s cubic-bezier(.6,0,.2,1),opacity .3s .3s}
 .dots.ok i:nth-child(1){transform:translateX(54px) scale(.5)}.dots.ok i:nth-child(2){transform:translateX(18px) scale(.5)}.dots.ok i:nth-child(3){transform:translateX(-18px) scale(.5)}.dots.ok i:nth-child(4){transform:translateX(-54px) scale(.5)}
 .pad{display:grid;grid-template-columns:repeat(3,80px);gap:14px 26px;margin:10px 0 8px}
 .kk{width:80px;height:80px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:#fff;font-size:32px;font-weight:400;cursor:pointer;display:grid;place-items:center;transition:background .35s,transform .35s cubic-bezier(.2,.8,.2,1);animation:lkUp .5s cubic-bezier(.2,.8,.2,1) calc(var(--d) + .25s + var(--i)*25ms) both;font-variant-numeric:tabular-nums}
@@ -987,16 +999,16 @@ async function lkHash(c,salt){const t=salt+":"+c;try{const b=await crypto.subtle
 const LKT={set1:["Code festlegen","Wähle vier Ziffern. Damit öffnest du die App ab jetzt."],set2:["Code bestätigen","Gib die vier Ziffern noch einmal ein."],enter:["Code eingeben","Willkommen zurück."],verify:["Aktuellen Code eingeben","Zur Bestätigung."]};
 function lkLeft(){const m=LKS.m;if(LKS.cancel)return["x","Abbrechen"];if(m==="set1")return["skip","Später"];if(m==="set2")return["back1","Zurück"];if(m==="enter")return["forgot","Vergessen?"];return["x","Abbrechen"]}
 function lkHtml(){const t=LKT[LKS.m],l=lkLeft(),k=(n,i)=>'<button class="kk" data-lk="'+n+'" style="--i:'+i+'">'+n+'</button>';
-  return'<div class="lkc"><div class="lklogo">'+LOGO.replace(/lg([bw])/g,"lk$1")+'</div><div class="lktx" id="lktx"><h2>'+t[0]+'</h2><p id="lks">'+t[1]+'</p></div><div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>'+
+  return'<div class="lkc"><div class="lklogo">'+LOGO.replace(/lg([bw])/g,"lk$1")+'</div><div class="lktx" id="lktx"><h2>'+t[0]+'</h2><p id="lks">'+t[1]+'</p></div><div class="dw"><div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="lkl" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="shk" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><rect x="5" y="11" width="14" height="10" rx="2.5"/><circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" style="fill:var(--ok)"/></svg></div></div></div>'+
   '<div class="pad">'+[1,2,3,4,5,6,7,8,9].map((n,i)=>k(n,i)).join("")+'<button class="kk t" data-lk="'+l[0]+'" style="--i:9">'+l[1]+'</button>'+k(0,10)+'<button class="kk t" data-lk="del" style="--i:11" aria-label="Löschen">'+I("back",26)+'</button></div>'}
 function lkOpen(m,o){o=o||{};Object.assign(LKS,{m,buf:"",first:"",after:o.after||null,cancel:!!o.cancel,busy:false});let el=$("lk");if(!el){el=document.createElement("div");el.id="lk";el.setAttribute("role","dialog");el.setAttribute("aria-label","Code-Sperre");document.body.appendChild(el)}
   el.className="lk"+(o.delay&&$("spl")?" dl":"");el.innerHTML=lkHtml();document.body.classList.add("locked")}
 function lkSwitch(m){LKS.m=m;LKS.buf="";const el=$("lk");if(!el)return;const t=LKT[m],tx=$("lktx");tx.innerHTML='<h2>'+t[0]+'</h2><p id="lks">'+t[1]+'</p>';tx.classList.remove("lsw");void tx.offsetWidth;tx.classList.add("lsw");const l=lkLeft(),b=el.querySelector(".kk.t");b.dataset.lk=l[0];b.textContent=l[1];lkDots()}
 function lkMsg(t,e){const p=$("lks");if(p){p.textContent=t;p.classList.toggle("e",!!e)}}
 function lkDots(){const d=$("dots");if(!d)return;Array.from(d.children).forEach((x,i)=>x.classList.toggle("on",i<LKS.buf.length))}
-function lkErr(t){const d=$("dots");try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}d.classList.remove("err");void d.offsetWidth;d.classList.add("err");lkMsg(t,1);setTimeout(()=>{LKS.buf="";d.classList.remove("err");lkDots();LKS.busy=false},560)}
+function lkErr(t){const d=$("dots");try{navigator.vibrate&&navigator.vibrate([40,30,40,30,40])}catch(e){}d.classList.remove("err");void d.offsetWidth;d.classList.add("err");lkMsg(t,1);setTimeout(()=>{LKS.buf="";d.classList.remove("err");lkDots();LKS.busy=false},680)}
 function lkClose(reveal){const el=$("lk");if(!el)return;el.removeAttribute("id");const f=$("lkf");if(f)f.remove();el.classList.add("out");document.body.classList.remove("locked");if(reveal&&!RM){document.body.classList.add("reveal");setTimeout(()=>document.body.classList.remove("reveal"),900);if(V.n==="home"&&V.mode==="app"){ANIM="vt";render()}}setTimeout(()=>el.remove(),850)}
-function lkOk(){const d=$("dots");if(d)d.classList.add("ok");try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}setTimeout(()=>lkClose(true),RM?0:330)}
+function lkOk(){const d=$("dots"),el=$("lk");try{navigator.vibrate&&navigator.vibrate([15,40,15])}catch(e){}if(RM){lkClose(true);return}lkMsg(LKS.m==="set2"?"Code gespeichert":"Entsperrt");if(d)d.classList.add("good");setTimeout(()=>{if(d)d.classList.add("ok");if(el)el.classList.add("okk")},300);setTimeout(()=>lkClose(true),1150)}
 async function lkCheck(){const b=LKS.buf,m=LKS.m;LKS.busy=true;
   if(m==="set1"){LKS.first=b;setTimeout(()=>{LKS.busy=false;lkSwitch("set2")},220);return}
   if(m==="set2"){if(b!==LKS.first){LKS.first="";lkErr("Die Codes stimmen nicht überein.");setTimeout(()=>lkSwitch("set1"),600);return}
