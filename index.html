@@ -1082,15 +1082,15 @@ const LNK="ap-acc";let LNPEND=false,LNM="login",LNBUSY=false;
 P.user='<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6.2 7.5-6.2s6.6 2.2 7.5 6.2"/>';
 P.eye='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>';
 P.eyeo='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>';
-function lnAcc(){try{const x=JSON.parse(localStorage.getItem(LNK)||"null");return x&&typeof x==="object"&&x.h?x:null}catch(e){return null}}
+function lnAcc(){try{const x=JSON.parse(localStorage.getItem(LNK)||"null");return x&&typeof x==="object"&&x.mail?x:null}catch(e){return null}}
 function lnOk(){try{localStorage.setItem("ap-t","1");localStorage.removeItem("ap-t");return true}catch(e){return false}}
 const LNARROW='<svg viewBox="22 16 56 68" aria-hidden="true"><defs><linearGradient id="lnw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfcfd4"/></linearGradient></defs><path d="M50 19 L75.5 79.5 Q76.5 82 74 80.8 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z" fill="url(#lnw)" stroke="url(#lnw)" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 19 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z" fill="#000" opacity=".12"/></svg>';
 function lnText(){const a=lnAcc();if(LNM==="reg")return a?["Neues Konto","Das bisherige Konto auf diesem Gerät wird dabei ersetzt."]:["Willkommen","Erstelle dein Konto, um loszulegen"];
   const n=a&&a.name?String(a.name).trim().split(/\s+/)[0]:"";return["Willkommen zurück"+(n?", "+n:""),"Melde dich an, um fortzufahren"]}
 function lnField(ic,id,type,ph,ac,v){return'<label class="lnF" id="'+id+'_w">'+I(ic,24)+'<input id="'+id+'" type="'+type+'" placeholder="'+ph+'" autocomplete="'+ac+'"'+(type==="email"?' inputmode="email" autocapitalize="off" spellcheck="false"':'')+' value="'+esc(v||"")+'">'+(type==="password"?'<button type="button" class="lnE" data-ln="eye" aria-label="Passwort anzeigen">'+I("eye",24)+'</button>':'')+'</label>'}
 function lnForm(){const a=lnAcc(),reg=LNM==="reg";
-  return(reg?lnField("user","ln_n","text","Name","name"):"")+lnField("mail","ln_m","email","E-Mail","username",reg?"":(a&&a.mail)||"")+lnField("lock","ln_p","password",reg?"Passwort wählen":"Passwort",reg?"new-password":"current-password")+
-  '<p class="lnM" id="ln_e" role="alert"></p><button class="lnB" type="submit" id="ln_b">'+(reg?"Konto erstellen":"Anmelden")+'</button>'+(reg?'<p class="lnM i" style="text-align:center;margin:2px 0 10px">Mindestens 8 Zeichen. Dein Konto wird nur auf diesem Gerät gespeichert.</p>':'<button type="button" class="lnL" data-ln="forgot">Passwort vergessen?</button>')}
+  return(reg?lnField("user","ln_n","text","Name","name"):"")+lnField("mail","ln_m","email","E-Mail","username",reg?"":(a&&a.mail)||"")+
+  '<p class="lnM" id="ln_e" role="alert"></p><button class="lnB" type="submit" id="ln_b">'+(reg?"Konto erstellen":"Anmelden")+'</button>'+(reg?'<p class="lnM i" style="text-align:center;margin:2px 0 10px">Dein Konto wird nur auf diesem Gerät gespeichert. Geschützt wird es durch deinen Code.</p>':'<button type="button" class="lnL" data-ln="forgot">Andere E-Mail?</button>')}
 function lnFoot(){const a=lnAcc();return LNM==="reg"?(a?'<span>Doch nicht?</span><button type="button" data-ln="login">Zur Anmeldung</button>':'<span>Schon ein Konto?</span><button type="button" data-ln="login">Anmelden</button>'):'<span>Noch keinen Account?</span><button type="button" data-ln="reg">Registrieren</button>'}
 function lnOpen(o){o=o||{};if(!lnOk())return false;LNM=lnAcc()?"login":"reg";LNBUSY=false;let el=$("lnx");if(!el){el=document.createElement("div");el.id="lnx";el.setAttribute("role","dialog");el.setAttribute("aria-label","Anmeldung");document.body.appendChild(el)}
   const t=lnText();el.className="lnx"+(o.delay&&$("spl")?" dl":"");
@@ -1100,20 +1100,18 @@ function lnSwitch(m){LNM=m;const t=lnText(),h=$("ln_h"),s=$("ln_s"),f=$("ln_f"),
 function lnErr(t,ids){const f=$("ln_f"),e=$("ln_e");e.className="lnM";e.textContent=t;document.querySelectorAll(".lnF.bad").forEach(x=>x.classList.remove("bad"));(ids||[]).forEach(i=>{const w=$(i+"_w");if(w)w.classList.add("bad")});f.classList.remove("err");void f.offsetWidth;f.classList.add("err");try{navigator.vibrate&&navigator.vibrate([40,30,40])}catch(x){}}
 function lnDone(){const b=$("ln_b");b.innerHTML='<span class="spin"></span>';setTimeout(()=>{b.innerHTML=I("check",26);try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}setTimeout(lnClose,380)},520)}
 function lnClose(){const el=$("lnx");if(!el)return;el.removeAttribute("id");el.classList.add("out");document.body.classList.remove("locked");if(!RM){document.body.classList.add("reveal");setTimeout(()=>document.body.classList.remove("reveal"),1000);if(V.mode==="app"){V.st=[];V.n="home";V.p={};ANIM="vt";render();window.scrollTo(0,0)}}setTimeout(()=>el.remove(),950)}
-async function lnSubmit(){if(LNBUSY)return;const reg=LNM==="reg",m=($("ln_m").value||"").trim().toLowerCase(),pw=$("ln_p").value||"",n=reg?($("ln_n").value||"").trim():"";
+async function lnSubmit(){if(LNBUSY)return;const reg=LNM==="reg",m=($("ln_m").value||"").trim().toLowerCase(),n=reg?($("ln_n").value||"").trim():"";
   if(reg&&!n)return lnErr("Bitte gib deinen Namen ein.",["ln_n"]);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return lnErr("Bitte gib eine gültige E-Mail-Adresse ein.",["ln_m"]);
-  if(reg&&pw.length<8)return lnErr("Das Passwort braucht mindestens 8 Zeichen.",["ln_p"]);
-  if(!pw)return lnErr("Bitte gib dein Passwort ein.",["ln_p"]);
   LNBUSY=true;
-  if(reg){const s=uid()+uid(),h=await lkHash(pw,s);try{localStorage.setItem(LNK,JSON.stringify({name:n.slice(0,80),mail:m.slice(0,120),h,s,since:today()}))}catch(e){LNBUSY=false;return lnErr("Das Konto konnte auf diesem Gerät nicht gespeichert werden.")}lnDone();return}
-  const a=lnAcc();if(!a){LNBUSY=false;return lnSwitch("reg")}const h=await lkHash(pw,a.s);
-  if(a.mail===m&&h===a.h){lnDone();return}LNBUSY=false;lnErr("E-Mail oder Passwort stimmt nicht.",["ln_m","ln_p"]);$("ln_p").value=""}
+  if(reg){try{localStorage.setItem(LNK,JSON.stringify({name:n.slice(0,80),mail:m.slice(0,120),since:today()}))}catch(e){LNBUSY=false;return lnErr("Das Konto konnte auf diesem Gerät nicht gespeichert werden.")}lnDone();return}
+  const a=lnAcc();if(!a){LNBUSY=false;return lnSwitch("reg")}
+  if(a.mail===m){lnDone();return}LNBUSY=false;lnErr("Zu dieser E-Mail gibt es auf diesem Gerät kein Konto.",["ln_m"])}
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="ln_f"){e.preventDefault();lnSubmit()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ln]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.ln;
   if(k==="eye"){const i=b.parentNode.querySelector("input"),sh=i.type==="password";i.type=sh?"text":"password";b.innerHTML=I(sh?"eyeo":"eye",24);b.setAttribute("aria-label",sh?"Passwort verbergen":"Passwort anzeigen");return}
   if(k==="reg"||k==="login"){lnSwitch(k);return}
-  if(k==="forgot"){const e2=$("ln_e");e2.className="lnM i";e2.innerHTML='Dein Konto liegt nur auf diesem Gerät, deshalb gibt es keine E-Mail zum Zurücksetzen. Du kannst das Konto zurücksetzen und neu registrieren. Deine Kunden und Belege bleiben erhalten.<button type="button" data-ln="reset">Konto zurücksetzen</button>';return}
+  if(k==="forgot"){const e2=$("ln_e");e2.className="lnM i";e2.innerHTML='Auf diesem Gerät ist ein Konto mit einer anderen E-Mail gespeichert. Du kannst ein neues Konto anlegen. Deine Kunden und Belege bleiben erhalten.<button type="button" data-ln="reg">Neues Konto anlegen</button>';return}
   if(k==="reset"){try{localStorage.removeItem(LNK)}catch(x){}lnSwitch("reg");return}},true);
 function R_acct(){const a=lnAcc();if(!a)return'<h1 class="lt">Konto</h1><div class="empty">Kein Konto auf diesem Gerät.</div><div class="bs"><button class="btn" data-a="lnreg">Konto erstellen</button></div>';
   return'<div class="prof"><span class="av">'+esc(ini(a.name))+'</span><h1 class="lt">'+esc(a.name)+'</h1><p class="sub">'+esc(a.mail)+'</p></div><div class="grp" style="margin-top:18px"><div class="cell"><div class="cm"><div class="t2" style="margin:0">Angelegt am</div><div class="t1">'+de(a.since)+'</div></div></div><div class="cell"><div class="cm"><div class="t2" style="margin:0">Gespeichert</div><div class="t1">Nur auf diesem Gerät</div></div></div></div>'+
