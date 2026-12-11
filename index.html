@@ -26,7 +26,8 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg)}
+html,body{margin:0;background:var(--bg);overscroll-behavior:none;touch-action:pan-y}
+html{overflow-x:hidden}
 html{-webkit-text-size-adjust:100%}
 body{color:var(--ink);font:17px/1.4 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip;letter-spacing:-.01em}
 button{font:inherit;color:inherit;letter-spacing:inherit}
@@ -40,7 +41,7 @@ svg{display:block;flex:none}
 .nb.b{font-weight:600}
 .nb:disabled{opacity:.4}
 .nav .r{justify-self:end}
-main{max-width:760px;margin:0 auto;padding:2px max(16px,env(safe-area-inset-left,0px)) calc(108px + env(safe-area-inset-bottom,0px))}
+main{min-height:100svh;max-width:760px;margin:0 auto;padding:2px max(16px,env(safe-area-inset-left,0px)) calc(108px + env(safe-area-inset-bottom,0px))}
 body.portal main{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 .lt{font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:2px 0 4px;text-wrap:balance}
 .sub{color:var(--mut);font-size:15px;margin:0 0 4px}
@@ -489,7 +490,7 @@ function R_home(){
 }
 function clist(){const q=V.q.toLowerCase(),l=S.customers.filter(c=>(c.name+" "+c.addr+" "+c.site+" "+c.kd).toLowerCase().indexOf(q)>-1).sort((a,b)=>a.name.localeCompare(b.name,"de"));
   return l.length?'<div class="grp" style="--in:68px">'+l.map(c=>{const o=c.docs.filter(d=>{const s=st(d);return s==="Gesendet"||s==="Offen"||s==="Überfällig"}).length,tel=c.phone.replace(/[^\d+]/g,"");
-    const cell='<button class="cell" data-a="opencust" data-id="'+c.id+'"><span class="av">'+esc(ini(c.name))+'</span><div class="cm"><div class="t1">'+esc(c.name)+'</div><div class="t2">'+esc(c.kd)+' · '+esc(c.addr||"Keine Adresse")+'</div></div><div class="cr">'+(o?'<span class="pill p-Offen"><i></i>'+o+' offen</span>':'<span class="pill">'+c.docs.length+' Belege</span>')+'</div></button>';
+    const cell='<button class="cell" data-a="opencust" data-id="'+c.id+'"><span class="av">'+esc(ini(c.name))+'</span><div class="cm"><div class="t1">'+esc(c.name)+'</div><div class="t2">'+esc(c.kd)+' · '+esc(c.addr||"Keine Adresse")+'</div></div><div class="cr">'+(o?'<span class="pill p-Offen"><i></i>'+o+' offen</span>':'<span class="pill">'+c.docs.length+(c.docs.length===1?' Beleg':' Belege')+'</span>')+'</div></button>';
     const A=[];if(tel)A.push('<a class="sa g" href="tel:'+esc(tel)+'">'+I("phone",20)+'Anrufen</a>');A.push(sa("swnew","Angebot","o","plus",'data-id="'+c.id+'"'));A.push(sa("swdelc","Löschen","r","trash",'data-id="'+c.id+'"'));return swr(cell,A)}).join("")+'</div>':'<div class="empty">'+(S.customers.length?"Kein Kunde gefunden.":"Noch keine Kunden. Lege oben rechts den ersten an.")+'</div>'}
 function R_list(){return'<h1 class="lt">Kunden</h1><label class="srch">'+I("search",18)+'<input id="q" type="search" placeholder="Name, Ort oder Kundennummer" aria-label="Kunde suchen" value="'+esc(V.q)+'"></label><div id="cl">'+clist()+'</div>'}
 function R_cust(){const c=cust(V.p.id);if(!c)return tab("list");const tel=c.phone.replace(/[^\d+]/g,""),ra=c.site||c.addr;
@@ -629,7 +630,7 @@ window.addEventListener("hashchange",route);
 let SW=null,SWO=null,SWX=false;
 function closeSw(){if(SWO){const c=SWO.querySelector(":scope>.cell");if(c)c.style.transform="";SWO=null}}
 document.addEventListener("pointerdown",e=>{const c=e.target.closest(".swr>.cell");if(SWO&&!e.target.closest(".swa")&&(!c||c.parentNode!==SWO)){closeSw();SWX=true;setTimeout(()=>SWX=false,350);return}if(!c)return;const r=c.parentNode,w=r.querySelector(".swa").offsetWidth;SW={r,c,x:e.clientX,y:e.clientY,b:r===SWO?-w:0,w,on:false,t:0}});
-document.addEventListener("pointermove",e=>{if(!SW)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y;if(!SW.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.2){SW.on=true;SW.c.style.transition="none"}else{if(Math.abs(dy)>10)SW=null;return}}SW.t=Math.max(-SW.w-24,Math.min(0,SW.b+dx));SW.c.style.transform="translateX("+SW.t+"px)"},{passive:true});
+document.addEventListener("pointermove",e=>{if(!SW)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y;if(!SW.on){if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6){SW.on=true;SW.c.style.transition="none"}else{if(Math.abs(dy)>10)SW=null;return}}SW.t=Math.max(-SW.w-24,Math.min(0,SW.b+dx));SW.c.style.transform="translateX("+SW.t+"px)"},{passive:true});
 const swEnd=()=>{if(!SW)return;const s=SW;SW=null;if(!s.on)return;s.c.style.transition="";SWX=true;setTimeout(()=>SWX=false,60);if(s.t<-s.w/2){if(SWO&&SWO!==s.r)closeSw();s.c.style.transform="translateX("+(-s.w)+"px)";SWO=s.r}else{s.c.style.transform="";if(SWO===s.r)SWO=null}};
 document.addEventListener("pointerup",swEnd);document.addEventListener("pointercancel",swEnd);
 
