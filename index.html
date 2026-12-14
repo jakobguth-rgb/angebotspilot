@@ -136,6 +136,7 @@ button.cell:active,a.cell:active{background:var(--s2);transition:none}
 .chip[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--s2);border-radius:999px;padding:3px;margin:14px 0 4px}
 .seg button{height:34px;border:0;border-radius:999px;transition:background-color .25s,box-shadow .25s;background:none;font-size:15px;font-weight:500;cursor:pointer;color:var(--ink)}
+.seg.tier button{height:46px;display:grid;align-content:center;line-height:1.15}.seg.tier small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--segon);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04)}
 .fc{position:relative;display:block;padding:10px 16px 11px}
 .fc>span{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
@@ -480,7 +481,7 @@ const LOGO='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient 
 P.lock='<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>';
 const I=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';
 
-const TX={hinw:"Die Kosten für vom Kunden selbst ausgewählte {material} sind im angegebenen Preis nicht enthalten. Sie hängen vom gewählten Produkt ab und werden gesondert nach tatsächlichem Preis berechnet.",
+const TX={hinw:"Die Preise für {material} gelten für die besprochene Ausführung. Wählen Sie ein anderes Produkt, rechnen wir nach dem tatsächlichen Preis ab.",
 introA:"Guten Tag,\nvielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen die folgenden Leistungen an:",
 introR:"Guten Tag,\nfür die ausgeführten Arbeiten erlauben wir uns, Ihnen folgende Leistungen in Rechnung zu stellen:",
 mailA:"Guten Tag,\n\nanbei erhalten Sie unser Angebot {nr} über {betrag}. Es ist gültig bis {datum}.\n\nBei Fragen melden Sie sich gerne.\n\nViele Grüße\n{firma}",
@@ -515,23 +516,23 @@ function setBr(br){if(!BR[br])return;const od=txDef(S.branche),nd=txDef(br);S.br
 function addBrPrices(){const B=BR[S.branche];if(!B)return 0;const have=new Set(S.prices.map(p=>p.d.toLowerCase()));let n=0;B.p(S.rate).forEach(x=>{if(!have.has(x[0].toLowerCase())){S.prices.push({id:uid(),d:x[0],u:x[1],p:x[2]});n++}});return n}
 
 function blankPortal(){return{pub:false,pubJ:"",name:"",trades:[],about:"",master:false,since:"",plz:"",ort:"",area:"",st:"now",from:"",days:"",note:"",tel:"",mail:"",wa:"",web:"",logo:"",refs:[]}}
-function blank(){return{v:4,firma:{name:"Mustermann Handwerk",inh:"Max Mustermann",str:"Werkstattweg 5",plz:"64720",ort:"Michelstadt",tel:"06061 555 010",mail:"info@mustermann-handwerk.example",ustid:"",stnr:"007/123/45678",iban:"DE02 1203 0000 0000 2020 51",bic:"BYLADEM1001",bank:"Musterbank"},rate:58,vat:19,klein:false,ziel:14,gueltig:30,sk:0,skT:7,nA:1,nR:1,nK:1001,tx:Object.assign({},TX),customers:[],prices:[],portal:blankPortal(),demo:false,branche:""}}
+function blank(){return{v:4,firma:{name:"Mustermann Handwerk",inh:"Max Mustermann",str:"Werkstattweg 5",plz:"64720",ort:"Michelstadt",tel:"06061 555 010",mail:"info@mustermann-handwerk.example",ustid:"",stnr:"007/123/45678",iban:"DE02 1203 0000 0000 2020 51",bic:"BYLADEM1001",bank:"Musterbank"},rate:58,vat:19,mk:20,klein:false,ziel:14,gueltig:30,sk:0,skT:7,nA:1,nR:1,nK:1001,tx:Object.assign({},TX),customers:[],prices:[],portal:blankPortal(),demo:false,branche:""}}
 
 let S,PDB=null,DB=null,UID=null,W={},DBST="local",dbReady=false,syncT=0,syncing=false,again=false,SM=null,IMG=false,D=null,DL=null,SHEET=null,UNDO=null,toastT=0,CF=null;
 let PROF=null,PERR="",psub=false;
 const V={mode:"app",n:"home",p:{},st:[],q:"",bq:"",f:"Alle",seg:"pos",text:"",photos:[],nc:"",busy:false,rec:false,base:"",pq:"",pp:"",pt:"Alle",pf:false};
 
 const AST=["Entwurf","Gesendet","Angenommen","Abgelehnt"],RST=["Offen","Bezahlt"];
-function normPos(p){if(p&&p.k==="t")return{id:okId(p.id),k:"t",d:str(p.d,160)||"Abschnitt"};p=p||{};return{id:okId(p.id),d:str(p.d,300),q:Math.max(0,+p.q||0),u:str(p.u,12)||"Stk",p:Math.max(0,+p.p||0),f:!!p.f,opt:!!p.opt}}
+function normPos(p){if(p&&p.k==="t")return{id:okId(p.id),k:"t",d:str(p.d,160)||"Abschnitt"};p=p||{};const o={id:okId(p.id),d:str(p.d,300),q:Math.max(0,+p.q||0),u:str(p.u,12)||"Stk",p:Math.max(0,+p.p||0),f:!!p.f,opt:!!p.opt},lo=+p.lo,hi=+p.hi;if(lo>0&&hi>=lo){o.lo=r2(lo);o.hi=r2(hi);o.mi=r2(+p.mi>=lo&&+p.mi<=hi?+p.mi:Math.round((lo+hi)/2))}return o}
 function normPortal(o){const b=blankPortal();o=Object.assign(b,o&&typeof o==="object"?o:{});["pubJ","name","about","since","plz","ort","area","from","days","note","tel","mail","wa","web"].forEach(k=>o[k]=str(o[k],k==="about"?1200:k==="pubJ"?400000:200));o.pub=!!o.pub;o.master=!!o.master;o.trades=(Array.isArray(o.trades)?o.trades:[]).filter(t=>TRADES.indexOf(t)>-1);o.st=["now","date","full"].indexOf(o.st)>-1?o.st:"now";o.logo=imgOk(o.logo)?o.logo:"";o.refs=(Array.isArray(o.refs)?o.refs:[]).filter(imgOk).slice(0,3);return o}
 function norm(x){
   const b=blank();if(!x||typeof x!=="object")return b;
   if(typeof x.firma==="string"){b.firma.name=x.firma;x.firma=b.firma}
   x.firma=Object.assign({},b.firma,x.firma||{});for(const k in x.firma)x.firma[k]=str(x.firma[k],200);
   if(x.hinw&&!(x.tx&&x.tx.hinw)){x.tx=x.tx||{};x.tx.hinw=x.hinw}delete x.hinw;
-  x.tx=Object.assign({},TX,x.tx||{});for(const k in x.tx)x.tx[k]=str(x.tx[k],3000);
+  if(x.tx&&x.tx.hinw==="Die Kosten für vom Kunden selbst ausgewählte {material} sind im angegebenen Preis nicht enthalten. Sie hängen vom gewählten Produkt ab und werden gesondert nach tatsächlichem Preis berechnet.")delete x.tx.hinw;x.tx=Object.assign({},TX,x.tx||{});for(const k in x.tx)x.tx[k]=str(x.tx[k],3000);
   if(x.n&&!x.nA){x.nA=x.n;x.nR=x.n}delete x.n;
-  ["rate","vat","ziel","gueltig","nA","nR","nK","sk","skT"].forEach(k=>{x[k]=x[k]!==""&&x[k]!=null&&isFinite(+x[k])?+x[k]:b[k]});
+  ["rate","vat","mk","ziel","gueltig","nA","nR","nK","sk","skT"].forEach(k=>{x[k]=x[k]!==""&&x[k]!=null&&isFinite(+x[k])?+x[k]:b[k]});
   x.klein=!!x.klein;x.demo=!!x.demo;x.branche=BR[x.branche]?x.branche:"";x.v=4;x.portal=normPortal(x.portal);
   x.prices=(Array.isArray(x.prices)?x.prices:[]).map(p=>({id:okId(p&&p.id),d:str(p&&p.d,200),u:str(p&&p.u,12)||"Stk",p:Math.max(0,+(p&&p.p)||0)}));
   x.customers=(Array.isArray(x.customers)?x.customers:[]).filter(c=>c&&typeof c==="object").map(c=>{c.id=okId(c.id);["name","addr","site","phone","mail","note","leit","kd"].forEach(k=>c[k]=str(c[k],k==="note"?3000:200));if(!c.kd)c.kd="K-"+(x.nK++);
@@ -586,6 +587,7 @@ function gen(text,rate,br){
   else if(/streich|maler|tapet|wand|decke/.test(t)){const b=area||40;title="Malerarbeiten";add("Abdecken und Abkleben",1.5,"Std",rate);add("Spachtelarbeiten",Math.ceil(b/20),"Std",rate,1);add("Streichen (2 Anstriche)",b*.2,"Std",rate)}
   else if(br==="optik"){title="Sehhilfe";add("Sehtest und Augenglasbestimmung",1,"Stk",20);add("Fassung Kunststoff",1,"Stk",89,1);add("Einstärkenglas Kunststoff 1,5",2,"Stk",39,1);add("Zentrierung, Einschleifen und Anpassung",1,"Stk",25)}
   else{add("Arbeitszeit (Schätzung)",8,"Std",rate,1);add("Material (Schätzung)",1,"pausch.",150,1)}
+  addMat(t,pos,area,br);
   if(trip)add("Anfahrt",1,"pausch.",35);
   return{title,pos,hint:[]};
 }
@@ -666,6 +668,93 @@ const un=u=>String(u).toLowerCase().replace(/[.\s]/g,"").replace("m2","m²").rep
 const wm=(a,b)=>a===b||(a.length>=5&&b.length>=5&&(a.indexOf(b)===0||b.indexOf(a)===0));
 function plm(p){if(isT(p))return null;const a=wds(p.d);let best=null,bs=0;S.prices.forEach(e=>{if(un(e.u)!==un(p.u))return;const b=wds(e.d);if(!a.length||!b.length)return;const hit=a.filter(w=>b.some(v=>wm(w,v))).length,sc=hit/Math.min(a.length,b.length);if(sc>=.6&&(sc>bs||(sc===bs&&best&&Math.abs(e.p-p.p)<Math.abs(best.p-p.p)))){bs=sc;best=e}});
   if(!best&&un(p.u)==="std")best={d:"Stundensatz",p:S.rate,u:"Std"};if(!best)return null;return{e:best,diff:Math.abs(best.p-p.p)>.004}}
+/* ---------- Richtpreise, Großhandelskatalog und Import ---------- */
+const QL=["Standard","Mittel","Premium"],BRC={sanitaer:"s",elektro:"e",optik:"o"};
+/* [Gruppe, Erkennung, Bezeichnung, Einheit, [Standard, Mittel, Premium] netto, Branchen] */
+const RP=[
+ ["fl",/marmor/,"Marmorfliesen","m²",[55,95,180],"s"],
+ ["fl",/naturstein|granit|schiefer|travertin|kalkstein/,"Natursteinfliesen","m²",[50,85,160],"s"],
+ ["fl",/mosaik/,"Mosaikfliesen","m²",[35,75,150],"s"],
+ ["fl",/flies/,"Fliesen Feinsteinzeug","m²",[22,40,80],"s"],
+ ["ar",/duscharmatur|brausearmatur|thermostatarmatur|duschthermostat/,"Duscharmatur mit Thermostat","Stk",[110,260,550],"s"],
+ ["ar",/armatur|mischbatterie|wasserhahn/,"Waschtischarmatur","Stk",[55,140,320],"s"],
+ ["ds",/regendusche|duschsystem|kopfbrause/,"Duschsystem mit Kopfbrause","Stk",[220,480,1100],"s"],
+ ["da",/duschabtrennung|duschwand|glaswand|duschtür/,"Duschabtrennung Glas","Stk",[280,650,1400],"s"],
+ ["bw",/badewanne/,"Badewanne Acryl","Stk",[220,550,1400],"s"],
+ ["wc",/\bwc\b|toilette/,"Wand-WC Keramik mit Sitz","Stk",[120,260,600],"s"],
+ ["wt",/waschtisch(?!armatur)|waschbecken/,"Waschtisch Keramik","Stk",[80,200,480],"s"],
+ ["hk",/handtuchheiz|badheizk/,"Badheizkörper","Stk",[110,240,520],"s"],
+ ["hk",/heizk/,"Heizkörper Kompakt","Stk",[120,230,450],"s"],
+ ["dr",/duschrinne/,"Duschrinne Edelstahl","Stk",[110,230,420],"s"],
+ ["sd",/steckdose/,"Steckdose mit Rahmen","Stk",[4,11,32],"e"],
+ ["sc",/lichtschalter|\bschalter/,"Lichtschalter mit Rahmen","Stk",[5,13,38],"e"],
+ ["le",/einbauleuchte|einbauspot|\bspots?\b|strahler/,"LED-Einbauleuchte","Stk",[12,32,85],"e"],
+ ["le",/leuchte|lampe/,"Deckenleuchte LED","Stk",[35,110,320],"e"],
+ ["wb",/wallbox|ladestation/,"Wallbox 11 kW","Stk",[450,850,1400],"e"],
+ ["rm",/rauchmelder/,"Rauchmelder mit 10-Jahres-Batterie","Stk",[15,28,55],"e"],
+ ["bm",/bewegungsmelder/,"Bewegungsmelder","Stk",[22,55,130],"e"],
+ ["fa",/fassung|gestell|brille(?!ngl)/,"Brillenfassung","Stk",[49,139,329],"o"],
+ ["gl",/gleitsicht/,"Gleitsichtglas Kunststoff","Stk",[149,329,690],"o"],
+ ["gl",/arbeitsplatz|bildschirm/,"Arbeitsplatzglas Kunststoff","Stk",[119,199,389],"o"],
+ ["gl",/einstärke|brillenglä|gläser/,"Einstärkenglas Kunststoff","Stk",[29,79,189],"o"],
+ ["kl",/kontaktlins|monatslins/,"Monatslinsen, 6er-Box","Box",[25,39,59],"o"]];
+const rpFor=br=>{const c=BRC[br];return RP.filter(r=>!c||r[5]===c)};
+const LABOR=/verleg|montier|anschlie|entfern|setzen|abdicht|tausch|einbau(?!leuchte|spot)|prüf|anpass|zentrier|sehtest|stemm/;
+function rpHits(t,br){const seen={},o=[];rpFor(br).forEach(r=>{if(!seen[r[0]]&&r[1].test(t)){seen[r[0]]=1;o.push(r)}});return o}
+const tierOf=t=>/premium|hochwertig|luxus|exklusiv|design|marken/.test(t)?2:/günstig|einfach|budget|preiswert|basis/.test(t)?0:1;
+const rng=r=>({lo:r[4][0],mi:r[4][1],hi:r[4][2]});
+/* Großhandelskatalog (Datanorm oder große CSV), nur auf diesem Gerät in IndexedDB */
+let CAT=null;
+const CATDB=(()=>{let pr;return()=>pr||(pr=new Promise((res,rej)=>{try{const r=indexedDB.open("ap-cat",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))})();
+function catIdx(){if(CAT)CAT.items.forEach(x=>{x[5]=(x[1]+" "+x[0]).toLowerCase()})}
+function catSave(){return CATDB().then(db=>new Promise((res,rej)=>{const tr=db.transaction("k","readwrite"),s=tr.objectStore("k");if(CAT)s.put({n:CAT.n,at:CAT.at,items:CAT.items.map(x=>x.slice(0,5))},"cat");else s.delete("cat");tr.oncomplete=()=>res(true);tr.onerror=()=>rej(tr.error)}))}
+function catLoad(){return CATDB().then(db=>new Promise(res=>{const r=db.transaction("k").objectStore("k").get("cat");r.onsuccess=()=>{CAT=r.result&&r.result.items&&r.result.items.length?r.result:null;catIdx();res()};r.onerror=()=>res()})).catch(()=>{})}
+const catP=x=>r2(x[3]*(x[4]?1+(+S.mk||0)/100:1));
+function catFind(words,lim){if(!CAT||!words.length)return[];const o=[];for(let i=0;i<CAT.items.length;i++){const s=CAT.items[i][5];let h=0;for(const w of words)if(s.indexOf(w)>-1)h++;if(h)o.push([h,i])}
+  return o.sort((a,b)=>b[0]-a[0]).filter(x=>x[0]>=Math.min(2,words.length)).slice(0,lim).map(x=>x[1])}
+/* Preis aus eigener Preisliste oder Katalog für ein Material */
+function ownPrice(d,u){const m=plm({d,u,p:0});if(m&&m.e.d!=="Stundensatz"&&!LABOR.test(m.e.d.toLowerCase()))return{p:m.e.p,src:m.e.d};const ix=catFind(wds(d),1);if(ix.length){const x=CAT.items[ix[0]];if(un(x[2])===un(u))return{p:catP(x),src:x[1]}}return null}
+/* Materialien aus dem Text als Positionen mit Preisspanne ergänzen (Testversion ohne KI) */
+function addMat(t,pos,area,br){rpHits(t,br).forEach(r=>{
+  const own=pos.find(p=>!isT(p)&&un(p.u)===un(r[3])&&!LABOR.test(p.d.toLowerCase())&&r[1].test(p.d.toLowerCase()));
+  if(own){if(!own.lo)Object.assign(own,rng(r));return}
+  let q=1;if(r[3]==="m²")q=area?Math.ceil(area*1.1):8;else{const re=/(\d+)\s*(?:neuen?\s+|weitere\s+)?([a-zäöüß-]+)/g;let mm;while((mm=re.exec(t)))if(r[1].test(mm[2])){q=parseInt(mm[1],10);break}}
+  const k=tierOf(t),o=ownPrice(r[2],r[3]);
+  pos.push(Object.assign({d:r[2]+(r[3]==="m²"?", inkl. 10 % Verschnitt":""),q,u:r[3],p:o?o.p:r[4][k],f:!o||!area&&r[3]==="m²"},rng(r)))})}
+/* Import */
+const CP850="ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´­±‗¾¶§÷¸°¨·¹³²■ ";
+function decTxt(buf,dn){const b=new Uint8Array(buf);try{return new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(e){}
+  if(!dn)return new TextDecoder("windows-1252").decode(b);const o=[];for(let i=0;i<b.length;i+=32768){const c=b.subarray(i,i+32768),a=new Array(c.length);for(let j=0;j<c.length;j++)a[j]=c[j]<128?String.fromCharCode(c[j]):CP850[c[j]-128];o.push(a.join(""))}return o.join("")}
+const UM={STCK:"Stk",STK:"Stk",ST:"Stk",PCE:"Stk",STUECK:"Stk","STÜCK":"Stk",MTR:"m",M:"m",LFM:"m",M2:"m²",QM:"m²",QMT:"m²",PACK:"Pack",PAK:"Pack",PCK:"Pack",SET:"Set",KG:"kg",LTR:"l",L:"l",ROL:"Rolle",ROLLE:"Rolle",KAR:"Karton",KRT:"Karton",PAA:"Paar",PAAR:"Paar",SACK:"Sack",SCK:"Sack",BEU:"Beutel",DS:"Dose",EIM:"Eimer",PAL:"Palette"};
+const unit=u=>{u=String(u||"").trim();return UM[u.toUpperCase().replace(/[.\s]/g,"")]||u.slice(0,12)||"Stk"};
+const isN=s=>/^\d+$/.test(String(s||"").trim());
+function parseDN(text){const A=new Map(),P=new Map();
+  text.split(/\r?\n/).forEach(ln=>{const f=ln.split(";").map(s=>s.trim());
+    if(f[0]==="A"&&f[1]!=="L"&&f[2]){const v5=isN(f[8])&&!isN(f[9]);let d,u,pe,pr,net;
+      if(v5){d=[f[3],f[4]];u=f[5];pe=+f[7]||1;pr=f[8];net=0}else{d=[f[4],f[5]];net=f[6]==="2"?1:0;pe={0:1,1:10,2:100,3:1000}[f[7]]||1;u=f[8];pr=f[9]}
+      A.set(f[2],{d:d.filter(Boolean).join(" ").replace(/\s+/g," ").trim(),u:unit(u),pe,p:isN(pr)?+pr/100/pe:null,net})}
+    else if(f[0]==="P"){if(f[1]==="A"||f[1]==="N"){if(f[2]&&isN(f[4])){const o=P.get(f[2])||{};o[f[3]==="2"?2:1]=+f[4]/100;P.set(f[2],o)}}
+      else if(f[1]&&isN(f[4])){const o=P.get(f[1])||{};o[f[2]==="2"?2:1]=+f[4]/100/(+f[3]||1);o.pe=1;P.set(f[1],o)}}});
+  const out=[];A.forEach((a,nr)=>{const q=P.get(nr);let p=a.p,net=a.net;if(q){const k=q[1]!=null?1:2;p=q.pe?q[k]:q[k]/a.pe;net=k===2?1:0}if(p!=null&&p>0&&a.d)out.push([nr,a.d.slice(0,160),a.u,Math.round(p*10000)/10000,net])});return out}
+const pnum=s=>{s=String(s||"").replace(/[€\s]|EUR/gi,"");if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)||/^\d+,\d+$/.test(s))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,"");return/^\d+(\.\d+)?$/.test(s)?+s:null};
+function parseCSV(text){const L=text.split(/\r?\n/).filter(x=>x.trim());if(!L.length)return[];
+  const sep=[";","\t",","].map(s=>[s,L[0].split(s).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const sp=l=>{const o=[];let c="",q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===sep){o.push(c);c=""}else c+=ch}o.push(c);return o.map(s=>s.trim())};
+  let R=L.map(sp),id=-1,iu=-1,ip=-1,inr=-1;const h=R[0].map(s=>s.toLowerCase());
+  h.forEach((x,i)=>{if(/(art(ikel)?|best(ell)?)[\s.-]*(nr|nummer)|^nr\.?$|ean/.test(x)){if(inr<0)inr=i}else if(/bezeichn|artikel|text|leistung|name|beschreib|produkt|material/.test(x)){if(id<0)id=i}else if(/^(einheit|me|mengeneinheit|unit|vpe)/.test(x)){if(iu<0)iu=i}else if(/preis|vk|uvp|price|betrag|€|eur/.test(x)){if(ip<0||/vk|verkauf|uvp|listen/.test(x))ip=i}});
+  if(id>=0&&ip>=0)R=R.slice(1);else{const r=R[0];iu=-1;id=-1;ip=-1;inr=-1;for(let i=r.length-1;i>=0;i--)if(pnum(r[i])!=null){ip=i;break}id=r.findIndex((x,i)=>i!==ip&&/[a-zäöüß]{3}/i.test(x)&&x.length>3);if(id<0)return[];iu=r.findIndex((x,i)=>i!==ip&&i!==id&&x&&x.length<=7&&/^[a-zäöü².]+$/i.test(x))}
+  if(ip<0)return[];const out=[];R.forEach((r,n)=>{const p=pnum(r[ip]),d=(r[id]||"").replace(/\s+/g," ").trim();if(p!=null&&p>0&&d)out.push([inr>=0&&r[inr]?r[inr]:"Z"+(n+1),d.slice(0,160),unit(iu>=0?r[iu]:"Stk"),p,0])});return out}
+async function importPrices(f){if(!f)return;if(/\.(xlsx?|ods|numbers|zip)$/i.test(f.name)){toast(/zip$/i.test(f.name)?"Bitte die ZIP-Datei erst entpacken und die Datanorm-Datei wählen":"Bitte in Excel als CSV speichern und dann importieren");return}
+  if(f.size>60e6){toast("Die Datei ist zu groß (höchstens 60 MB)");return}
+  toast("Preisliste wird gelesen …");let buf;try{buf=await f.arrayBuffer()}catch(e){toast("Die Datei konnte nicht gelesen werden");return}
+  const head=new TextDecoder("latin1").decode(new Uint8Array(buf,0,Math.min(buf.byteLength,6000))),dn=/(^|\n)(A;[NAL];|P;[AN];|P;[^;\n]+;[12];)/.test(head);
+  const items=dn?parseDN(decTxt(buf,true)):parseCSV(decTxt(buf,false));
+  if(!items.length){toast(dn?"In der Datanorm-Datei wurden keine Artikel mit Preis gefunden. Fehlt die Preisdatei (z. B. DATPREIS.001)?":"Keine Preise erkannt. Spalten: Bezeichnung; Einheit; Preis");return}
+  if(!dn&&items.length<=300){snap();let n=0,u=0;items.forEach(x=>{const e=S.prices.find(p=>p.d.toLowerCase()===x[1].toLowerCase());if(e){if(e.p!==x[3]||e.u!==x[2]){e.p=x[3];e.u=x[2];u++}}else{S.prices.push({id:uid(),d:x[1],u:x[2],p:x[3]});n++}});save();render();toast(n+" neu, "+u+" aktualisiert in deiner Preisliste",1);return}
+  CAT={n:f.name.slice(0,80),at:today(),items};catIdx();let ok=true;try{await catSave()}catch(e){ok=false}
+  render();toast(items.length.toLocaleString("de-DE")+" Artikel importiert"+(ok?"":", nur bis zum Neuladen gespeichert"))}
+function R_richt(){const l=rpFor(S.branche);return head("Richtpreise")+'<div class="sb"><p class="ft" style="padding:0 4px 10px">Marktübliche Verkaufspreise netto für Material in drei Qualitätsstufen. Sie gelten nur, wenn ein Material weder in deiner Preisliste noch im Großhandelskatalog steht. Solche Positionen sind im Angebot zum Prüfen markiert.</p><div class="grp">'+l.map(r=>'<div class="cell"><div class="cm"><div class="t1">'+esc(r[2])+' <small style="color:var(--mut);font-weight:400">je '+esc(r[3])+'</small></div><div class="t2" style="white-space:normal">'+r[4].map((v,i)=>QL[i]+" "+num(v)+" €").join(" · ")+'</div></div></div>').join("")+'</div></div>'}
+catLoad().then(()=>{if(CAT&&typeof V!=="undefined"&&V.n==="price")render()});
 
 /* ---------- Ansichten ---------- */
 const TT={acct:"Konto",sec:"Code-Sperre",home:"Übersicht",list:"Kunden",new:"Neues Angebot",all:"Belege",more:"Mehr",price:"Preisliste",firm:"Firmendaten",calc:"Kalkulation und Steuern",texts:"Texte und Vorlagen",data:"Daten und Sicherung",pedit:"Portal-Profil",pfind:"Handwerker finden"};
@@ -778,7 +867,12 @@ function R_more(){const it=(n,ic,t,s,a)=>'<button class="cell" data-a="'+(a||"go
   '<div class="sh">Erscheinungsbild</div><div class="seg" style="margin-top:0" role="group" aria-label="Erscheinungsbild">'+[["auto","Automatisch"],["light","Hell"],["dark","Dunkel"]].map(o=>'<button data-a="theme" data-v="'+o[0]+'" aria-pressed="'+(window.apThemeGet&&apThemeGet()===o[0])+'">'+o[1]+'</button>').join("")+'</div><p class="ft">Automatisch folgt der Einstellung deines Geräts.</p>'+
   '<div class="brand lg">'+LOGO.replace(/lg([bw])/g,"lm$1")+'AngebotsPilot</div><p class="ft" style="text-align:center">'+(SA?"Testversion ohne KI: Angebote werden mit einer einfachen Regel geschätzt. Deine Daten bleiben auf diesem Gerät.":"AngebotsPilot erstellt Angebote mit KI. Prüfe Mengen und Preise immer, bevor ein Beleg rausgeht.")+'</p>'}
 function plist(){const q=(V.pq||"").toLowerCase(),l=S.prices.map((p,i)=>({p,i})).filter(x=>x.p.d.toLowerCase().indexOf(q)>-1);return l.length?'<div class="grp">'+l.map(x=>'<button class="cell" data-a="eprice" data-i="'+x.i+'"><div class="cm"><div class="t1">'+esc(x.p.d)+'</div><div class="t2">je '+esc(x.p.u)+'</div></div><div class="cr">'+eur(x.p.p)+'</div></button>').join("")+'</div>':'<div class="empty">Keine Einträge.</div>'}
-function R_price(){return'<h1 class="lt">Preisliste</h1><p class="sub">Die KI nutzt diese Preise. Abweichungen werden im Angebot markiert.</p><label class="srch">'+I("search",18)+'<input id="ppq" type="search" placeholder="Suchen" aria-label="Preisliste durchsuchen" value="'+esc(V.pq||"")+'"></label><div id="pl">'+plist()+'</div>'}
+function R_price(){return'<h1 class="lt">Preisliste</h1><p class="sub">Die KI nutzt diese Preise. Abweichungen werden im Angebot markiert.</p>'+
+  '<div class="sh">Preisquellen</div><div class="grp ix"><label class="cell" style="cursor:pointer"><span class="ico">'+I("up2",19)+'</span><div class="cm"><div class="t1">Preisliste importieren</div><div class="t2">Datanorm vom Großhändler oder CSV aus Excel</div></div><input type="file" id="pimp" style="position:absolute;width:1px;height:1px;opacity:0"></label>'+
+  (CAT?'<div class="cell"><span class="ico">'+I("db",19)+'</span><div class="cm"><div class="t1">Großhandelskatalog</div><div class="t2">'+CAT.items.length.toLocaleString("de-DE")+' Artikel · '+esc(CAT.n)+' · '+de(CAT.at)+'</div></div><button class="nb" data-a="catdel" style="color:var(--bad)">Entfernen</button></div>':'')+
+  '<button class="cell" data-a="richt"><span class="ico">'+I("pct",19)+'</span><div class="cm"><div class="t1">Richtpreise für Material</div><div class="t2">Standard, Mittel und Premium, wenn kein eigener Preis da ist</div></div><span class="chev">'+I("chev",16)+'</span></button></div>'+
+  '<div class="grp">'+fc("Aufschlag auf Einkaufspreise in %","mk",S.mk,"n")+'</div><p class="ft">Reihenfolge: zuerst deine Preisliste, dann der Großhandelskatalog, zuletzt die Richtpreise. Listenpreise (UVP) aus Datanorm werden direkt übernommen, Einkaufspreise bekommen den Aufschlag. Der Katalog bleibt auf diesem Gerät. Kleine CSV-Listen (bis 300 Zeilen) landen direkt in deiner Preisliste.</p>'+
+  '<div class="sh">Deine Preise</div><label class="srch" style="margin-top:0">'+I("search",18)+'<input id="ppq" type="search" placeholder="Suchen" aria-label="Preisliste durchsuchen" value="'+esc(V.pq||"")+'"></label><div id="pl">'+plist()+'</div>'}
 function brSeg(){return'<div class="sh">Branche</div><div class="seg brs" style="margin-top:0" role="radiogroup" aria-label="Branche">'+BRK.map(k=>'<button data-a="br" data-v="'+k+'" role="radio" aria-checked="'+(S.branche===k)+'" aria-pressed="'+(S.branche===k)+'">'+I(BR[k].ic,16)+BR[k].l+'</button>').join("")+'</div><p class="ft">'+(S.branche?"Vorlagen, Beispieltexte und die KI-Kalkulation richten sich nach deiner Branche.":"Wähle deine Branche, damit Vorlagen und Kalkulation zu deinem Betrieb passen.")+'</p>'}
 function R_firm(){const F=S.firma,k=n=>"firma."+n;return'<h1 class="lt">Firmendaten</h1><p class="sub">Erscheinen im Briefkopf, in der Fußzeile und in der E-Rechnung.</p>'+brSeg()+'<div class="sh">Betrieb</div><div class="grp">'+fc("Firmenname",k("name"),F.name)+fc("Inhaber",k("inh"),F.inh)+fc("Straße und Hausnummer",k("str"),F.str)+'<div class="g3" style="grid-template-columns:110px minmax(0,1fr);margin:0;gap:0">'+fc("PLZ",k("plz"),F.plz,"text")+fc("Ort",k("ort"),F.ort)+'</div>'+fc("Telefon",k("tel"),F.tel,"tel")+fc("E-Mail",k("mail"),F.mail,"email")+'</div>'+
   '<div class="sh">Steuer</div><div class="grp">'+fc("USt-IdNr.",k("ustid"),F.ustid,"text","DE123456789")+fc("Steuernummer",k("stnr"),F.stnr)+'</div><div class="sh">Bankverbindung</div><div class="grp">'+fc("Bank",k("bank"),F.bank)+fc("IBAN",k("iban"),F.iban)+fc("BIC",k("bic"),F.bic)+'</div><p class="ft">Änderungen werden sofort gespeichert.</p>'}
@@ -865,8 +959,10 @@ function sheetHtml(k,p){
     if(isT(x))return head("Zwischentitel","Fertig")+'<div class="sb"><div class="grp"><label class="fc"><span>Titel des Abschnitts</span><input id="e_d" value="'+esc(x.d)+'" placeholder="z. B. Vorarbeiten"></label></div><p class="ft">Positionen unter diesem Titel werden zusammengefasst und im Beleg mit Zwischensumme ausgewiesen.</p>'+mv+'</div>';
     const m=plm(x);return head("Position","Fertig")+'<div class="sb"><div class="grp"><label class="fc"><span>Leistung</span><textarea id="e_d" rows="3">'+esc(x.d)+'</textarea></label></div><div class="g3"><div class="grp"><label class="fc"><span>Menge</span><input id="e_q" type="number" inputmode="decimal" step="any" min="0" value="'+x.q+'"></label></div><div class="grp"><label class="fc"><span>Einheit</span><input id="e_u" list="units" value="'+esc(x.u)+'"></label></div><div class="grp"><label class="fc"><span>Preis €</span><input id="e_p" type="number" inputmode="decimal" step="0.01" min="0" value="'+x.p+'"></label></div></div><div class="sum"><span>Gesamt netto</span><b id="e_t">'+eur(r2(x.q*x.p))+'</b></div>'+
     (m&&m.diff?'<div class="note"><span class="d"></span><div>Laut Preisliste: <b>'+esc(m.e.d)+'</b>, '+eur(m.e.p)+' je '+esc(m.e.u)+'.<br><button data-a="ptake" data-v="'+m.e.p+'">Listenpreis übernehmen</button></div></div>':'')+
+    (x.lo?'<div class="sh">Qualität</div><div class="seg tier" style="margin-top:0" role="group" aria-label="Qualität">'+[x.lo,x.mi,x.hi].map((v,i)=>'<button data-a="ptier" data-v="'+v+'" aria-pressed="'+(Math.abs(v-x.p)<.005)+'">'+QL[i]+'<small>'+eur(v)+'</small></button>').join("")+'</div><p class="ft">Marktübliche Spanne für dieses Material je '+esc(x.u)+'. Wähle, was der Kunde möchte, oder trag deinen Preis ein.</p>':'')+
     '<div class="grp" style="margin-top:12px"><label class="fc row"><span>Optionale Position<br><small style="color:var(--mut);font-size:13px">Wird angeboten, aber nicht mitgerechnet</small></span><input type="checkbox" class="sw" id="e_o"'+(x.opt?" checked":"")+'></label></div>'+
     (x.f?'<p class="ft" style="padding:8px 4px 0"><span class="flag">Schätzung</span> Mit „Fertig“ gilt die Position als geprüft.</p>':'')+mv+'</div>'}
+  if(k==="richt")return R_richt();
   if(k==="pick")return head("Aus Preisliste")+'<div class="sb"><label class="srch" style="margin-top:4px">'+I("search",18)+'<input id="pkq" type="search" placeholder="Suchen" aria-label="Preisliste durchsuchen"></label><div id="pkl">'+pick("")+'</div></div>';
   if(k==="dset"){const c=find(d.id).c;return head("Beleg","Fertig")+'<div class="sb"><div class="grp"><label class="fc"><span>Titel</span><input id="ds_t" value="'+esc(d.title)+'"></label><label class="fc"><span>Baustelle</span><input id="ds_s" value="'+esc(d.site)+'" placeholder="'+esc(c.site||c.addr||"Adresse der Baustelle")+'"></label><label class="fc"><span>Datum</span><input id="ds_d" type="date" value="'+d.iso+'"></label>'+(d.type==="Rechnung"?'<label class="fc"><span>Fällig am</span><input id="ds_due" type="date" value="'+d.due+'"></label>':'')+'</div>'+
     '<div class="grp"><label class="fc row"><span>Rabatt in %</span><input id="ds_r" type="number" inputmode="decimal" step="any" min="0" max="100" value="'+(d.rabatt||0)+'"></label><label class="fc row"><span>Skonto in %</span><input id="ds_k2" type="number" inputmode="decimal" step="any" min="0" max="10" value="'+(d.sk||0)+'"></label><label class="fc row"><span>Skonto-Frist in Tagen</span><input id="ds_kt" type="number" inputmode="numeric" step="1" min="0" value="'+(d.skT||0)+'"></label></div>'+
@@ -891,7 +987,9 @@ function sheetHtml(k,p){
   if(k==="confirm")return'<div class="as"><div class="grp"><div class="cap">'+p.msg+'</div><button class="cell '+(p.safe?"":"dest")+'" data-a="cfm">'+p.btn+'</button></div><div class="grp" style="margin-top:8px"><button class="cell" data-a="sx" style="font-weight:600">Abbrechen</button></div></div>';
   return"";
 }
-function pick(q){q=q.toLowerCase();const l=S.prices.map((p,i)=>({p,i})).filter(x=>x.p.d.toLowerCase().indexOf(q)>-1);return l.length?'<div class="grp">'+l.map(x=>'<button class="cell" data-a="padd" data-i="'+x.i+'"><div class="cm"><div class="t1">'+esc(x.p.d)+'</div><div class="t2">je '+esc(x.p.u)+'</div></div><div class="cr">'+eur(x.p.p)+'</div></button>').join("")+'</div>':'<div class="empty">Nichts gefunden.</div>'}
+function pick(q){q=q.toLowerCase().trim();const l=S.prices.map((p,i)=>({p,i})).filter(x=>x.p.d.toLowerCase().indexOf(q)>-1),w=q.split(/\s+/).filter(x=>x.length>1),c=CAT&&w.length&&q.length>1?catFind(w,30):[];
+  const ch=c.length?'<div class="sh">Großhandelskatalog</div><div class="grp">'+c.map(i=>{const x=CAT.items[i];return'<button class="cell" data-a="cadd" data-i="'+i+'"><div class="cm"><div class="t1">'+esc(x[1])+'</div><div class="t2">'+esc(x[0])+' · je '+esc(x[2])+(x[4]?' · inkl. '+num(+S.mk||0)+' % Aufschlag':'')+'</div></div><div class="cr">'+eur(catP(x))+'</div></button>'}).join("")+'</div>':'';
+  if(!l.length&&ch)return ch;return(l.length?'<div class="grp">'+l.map(x=>'<button class="cell" data-a="padd" data-i="'+x.i+'"><div class="cm"><div class="t1">'+esc(x.p.d)+'</div><div class="t2">je '+esc(x.p.u)+'</div></div><div class="cr">'+eur(x.p.p)+'</div></button>').join("")+'</div>'+ch:'<div class="empty">Nichts gefunden.</div>')}
 function openSheet(k,p){SHEET={k,p:p||{}};$("pn").innerHTML=sheetHtml(k,SHEET.p);$("sh").classList.add("o");$("sh").setAttribute("aria-hidden","false");$("pn").scrollTop=0;if(k==="send")mt();if(k==="sign")setTimeout(sigInit,60);const f=$("pn").querySelector("input:not([type=checkbox]),textarea");if(f&&(k==="cust"&&!SHEET.p.id||k==="price"&&SHEET.p.i==null))setTimeout(()=>f.focus(),350)}
 function closeSheet(){SHEET=null;$("sh").classList.remove("o");$("sh").setAttribute("aria-hidden","true")}
 function mt(){const a=$("s_mt");if(a)a.href="mailto:"+encodeURIComponent($("s_to").value.trim())+"?subject="+encodeURIComponent($("s_su").value)+"&body="+encodeURIComponent($("s_bo").value)}
@@ -986,13 +1084,13 @@ async function doXr(force){const x=find(V.p.id);if(!x)return;const m=xrMissing(x
 function thumb(f,mx,q){return new Promise(res=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,(mx||420)/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",q||.62))};i.onerror=()=>res("");i.src=u})}
 const nn=(x,d)=>{const n=parseFloat(x);return isFinite(n)&&n>=0?n:d};
 async function ai(text,photos){
-  const pl=S.prices.map(p=>"- "+p.d+": "+p.p+" € je "+p.u).join("\n");
+  const pl=S.prices.map(p=>"- "+p.d+": "+p.p+" € je "+p.u).join("\n"),tl=String(text).toLowerCase(),ck=catFind(wds(text),40).map(i=>{const x=CAT.items[i];return"- "+x[1]+": "+catP(x)+" € je "+x[2]}).join("\n"),rl=rpFor(S.branche).map(r=>"- "+r[2]+": "+r[4].map((v,i)=>QL[i]+" "+v+" €").join(" / ")+" je "+r[3]).join("\n");
   const B=BR[S.branche],op=S.branche==="optik";
-  const pr="Du kalkulierst für den deutschen "+(op?"Augenoptik-Betrieb":"Handwerksbetrieb")+" „"+S.firma.name+"“."+(B?" "+B.ai:"")+" Erstelle aus der Auftragsbeschreibung"+(photos.length?" und den "+photos.length+" angehängten "+(op?"Fotos":"Baustellenfotos"):"")+" ein Angebot.\nStundensatz: "+S.rate+" € netto.\nPreisliste des Betriebs (bevorzugt verwenden, Preise und Bezeichnungen exakt übernehmen):\n"+pl+"\n\nAuftragsbeschreibung:\n"+text+"\n\nRegeln: Nur Positionen, die aus Text oder Fotos folgen. Gliedere größere Aufträge mit Zwischentiteln (Eintrag {\"t\":\"Titel\"}), z. B. Vorarbeiten, Hauptarbeiten, Baustelle. Sinnvolle Zusatzleistungen, die der Kunde nicht verlangt hat, darfst du als optionale Position mit \"opt\":true anbieten (höchstens 2). "+(op?"":"Vom Kunden selbst auszuwählende Materialien (Fliesen, Wandfarbe, Steckdosen, Schalter, Leuchten, Armaturen, Sanitärobjekte, Bodenbeläge, Dachziegel) führst du NICHT als Position auf, auch nicht mit Schätzpreis. Sie stehen nur im Hinweistext des Belegs. Arbeitszeit, Anfahrt, Entsorgung und Hilfsmaterial (Kleber, Fugenmasse, Grundierung, Kabel, Spachtelmasse) kalkulierst du normal. ")+" Erfinde keine Maße: Sind Mengen weder genannt noch erkennbar, schätze vorsichtig und setze f auf true. Rechne Materialverschnitt ein. Alle Preise netto in Euro. Nenne in hinweise höchstens 3 kurze Dinge, die der "+(op?"Optiker":"Handwerker")+" prüfen sollte.\nAntworte ausschließlich mit JSON in dieser Form: {\"title\":\"kurzer Titel\",\"positions\":[{\"t\":\"Vorarbeiten\"},{\"d\":\"Leistung\",\"q\":1,\"u\":\"Std\",\"p\":58,\"f\":false,\"opt\":false}],\"hinweise\":[\"…\"]}";
+  const pr="Du kalkulierst für den deutschen "+(op?"Augenoptik-Betrieb":"Handwerksbetrieb")+" „"+S.firma.name+"“."+(B?" "+B.ai:"")+" Erstelle aus der Auftragsbeschreibung"+(photos.length?" und den "+photos.length+" angehängten "+(op?"Fotos":"Baustellenfotos"):"")+" ein Angebot.\nStundensatz: "+S.rate+" € netto.\nPreisliste des Betriebs (bevorzugt verwenden, Preise und Bezeichnungen exakt übernehmen):\n"+pl+(ck?"\n\nGroßhandelskatalog des Betriebs, passende Artikel (Preise exakt übernehmen):\n"+ck:"")+"\n\nRichtpreise für Material ohne eigenen Preis (Standard / Mittel / Premium, netto):\n"+rl+(tierOf(tl)!==1?"\nDer Kunde wünscht eher "+QL[tierOf(tl)]+"-Ausführung.":"")+"\n\nAuftragsbeschreibung:\n"+text+"\n\nRegeln: Nur Positionen, die aus Text oder Fotos folgen. Gliedere größere Aufträge mit Zwischentiteln (Eintrag {\"t\":\"Titel\"}), z. B. Vorarbeiten, Hauptarbeiten, Baustelle. Sinnvolle Zusatzleistungen, die der Kunde nicht verlangt hat, darfst du als optionale Position mit \"opt\":true anbieten (höchstens 2). "+"Materialien, die genannt werden oder für den Auftrag nötig sind (z. B. Fliesen, Armaturen, Sanitärobjekte, Steckdosen, Leuchten, Fassungen, Gläser), führst du als eigene Position mit Preis auf, getrennt von der Arbeitszeit. Preisregel für Material: 1. Steht es in der Preisliste oder im Großhandelskatalog, nimm genau diesen Preis. 2. Sonst nimm einen realistischen Verkaufspreis netto im deutschen Fachhandel, passend zur genannten Ausführung (z. B. Marmor ist Naturstein und deutlich teurer als Feinsteinzeug); die Richtpreise oben helfen dir. Gib dann in lo und hi die übliche Spanne von einfacher bis hochwertiger Ausführung an und setze f auf true. "+" Erfinde keine Maße: Sind Mengen weder genannt noch erkennbar, schätze vorsichtig und setze f auf true. Rechne Materialverschnitt ein. Alle Preise netto in Euro. Nenne in hinweise höchstens 3 kurze Dinge, die der "+(op?"Optiker":"Handwerker")+" prüfen sollte.\nAntworte ausschließlich mit JSON in dieser Form: {\"title\":\"kurzer Titel\",\"positions\":[{\"t\":\"Vorarbeiten\"},{\"d\":\"Leistung\",\"q\":1,\"u\":\"Std\",\"p\":58,\"f\":false,\"opt\":false},{\"d\":\"Material\",\"q\":8,\"u\":\"m²\",\"p\":95,\"lo\":55,\"hi\":180,\"f\":true,\"opt\":false}],\"hinweise\":[\"…\"]}";
   const o={cache:false};if(photos.length&&IMG)o.images=photos.map(p=>p.file);
   const r=await SM.json(pr,o);
   if(!r||!Array.isArray(r.positions)||!r.positions.length)throw new Error("leer");
-  return{title:String(r.title||"Auftrag").slice(0,60),pos:r.positions.slice(0,40).map(p=>p&&p.t?{k:"t",d:String(p.t).slice(0,80)}:{d:String(p&&p.d||"Position").slice(0,160),q:nn(p&&p.q,1),u:String(p&&p.u||"Stk").slice(0,12),p:nn(p&&p.p,0),f:!!(p&&p.f),opt:!!(p&&p.opt)}),hint:(r.hinweise||[]).slice(0,3).map(String)};
+  return{title:String(r.title||"Auftrag").slice(0,60),pos:r.positions.slice(0,40).map(p=>p&&p.t?{k:"t",d:String(p.t).slice(0,80)}:{d:String(p&&p.d||"Position").slice(0,160),q:nn(p&&p.q,1),u:String(p&&p.u||"Stk").slice(0,12),p:nn(p&&p.p,0),f:!!(p&&p.f),opt:!!(p&&p.opt),lo:nn(p&&p.lo,0),hi:nn(p&&p.hi,0)}),hint:(r.hinweise||[]).slice(0,3).map(String)};
 }
 function needCust(){const s=$("mst");if(!V.nc){s.textContent="Bitte zuerst einen Kunden wählen.";$("sc").focus();return null}let cid=V.nc;if(cid==="__new"){const n=($("nk").value||"").trim();if(!n){s.textContent="Bitte den Namen des neuen Kunden eingeben.";$("nk").focus();return null}const c={id:uid(),kd:"K-"+(S.nK++),name:n,addr:"",site:"",phone:"",mail:"",note:"",leit:"",docs:[]};S.customers.unshift(c);cid=c.id}return cust(cid)}
 async function make(empty){
@@ -1046,6 +1144,10 @@ document.addEventListener("click",e=>{
   case"addp":d=curDoc();d.pos.push(normPos({d:"Neue Position",q:1,u:"Std",p:S.rate}));save();render();openSheet("pos",{i:d.pos.length-1});setTimeout(()=>{const f=$("e_d");if(f){f.focus();f.select()}},350);break;
   case"addt":d=curDoc();d.pos.push(normPos({k:"t",d:"Neuer Abschnitt"}));save();render();openSheet("pos",{i:d.pos.length-1});setTimeout(()=>{const f=$("e_d");if(f){f.focus();f.select()}},350);break;
   case"pick":openSheet("pick");break;
+  case"cadd":{d=curDoc();const x=CAT&&CAT.items[+b.dataset.i];if(!x)break;d.pos.push(normPos({d:x[1],q:1,u:x[2],p:catP(x)}));save();closeSheet();render();toast("„"+x[1]+"“ hinzugefügt");break}
+  case"ptier":$("e_p").value=b.dataset.v;$("e_t").textContent=eur(r2((parseFloat($("e_q").value)||0)*(+b.dataset.v)));b.parentNode.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z===b)));break;
+  case"richt":openSheet("richt");break;
+  case"catdel":confirmSheet("Großhandelskatalog mit "+CAT.items.length.toLocaleString("de-DE")+" Artikeln entfernen?","Entfernen",()=>{CAT=null;catSave().catch(()=>{});render();toast("Katalog entfernt")});break;
   case"padd":{d=curDoc();const p=S.prices[+b.dataset.i];d.pos.push(normPos({d:p.d,q:1,u:p.u,p:p.p}));save();closeSheet();render();toast("„"+p.d+"“ hinzugefügt");break}
   case"ptake":$("e_p").value=b.dataset.v;$("e_t").textContent=eur(r2((parseFloat($("e_q").value)||0)*(+b.dataset.v)));b.closest(".note").remove();break;
   case"pltakeall":{snap();d=curDoc();let n=0;d.pos.forEach(p=>{const m=plm(p);if(m&&m.diff){p.p=m.e.p;n++}});save();render();toast(n+" Preis"+(n>1?"e":"")+" übernommen",1);break}
@@ -1128,6 +1230,7 @@ document.addEventListener("input",e=>{const t=e.target,id=t.id;
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="sc"){V.text=$("txt").value;V.nc=t.value;render();if(V.nc==="__new")setTimeout(()=>$("nk")&&$("nk").focus(),50);return}
   if(t.id==="fi"){V.text=$("txt").value;const fs=Array.from(t.files||[]).slice(0,Math.max(0,4-V.photos.length));Promise.all(fs.map(f=>thumb(f,420,.62).then(u=>({file:f,url:u})))).then(r=>{r.forEach(p=>{if(p.url)V.photos.push(p)});render()});return}
+  if(t.id==="pimp"){const f=t.files&&t.files[0];t.value="";importPrices(f);return}
   if(t.id==="plogo"){const f=t.files&&t.files[0];if(f)thumb(f,200,.75).then(u=>{if(u){S.portal.logo=u;save();render()}});return}
   if(t.id==="pref"){const fs=Array.from(t.files||[]).slice(0,Math.max(0,3-S.portal.refs.length));Promise.all(fs.map(f=>thumb(f,480,.6))).then(r=>{r.forEach(u=>{if(u)S.portal.refs.push(u)});save();render()});return}
   if(t.id==="pfree"){V.pf=t.checked;$("pres").innerHTML=presults();return}
