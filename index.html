@@ -416,6 +416,16 @@ body.reveal main,body.reveal .tabs,body.reveal .nav{animation:rvl .65s cubic-bez
 
 .lnB svg{animation:lnPop .35s cubic-bezier(.3,.7,.2,1.6)}
 @keyframes lnPop{from{transform:scale(.3);opacity:0}}
+.lnBr{margin-top:2px}
+.lnBl{display:block;font-size:14px;font-weight:500;color:var(--mut);margin:0 4px 9px}
+.lnBr>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-radius:18px}
+.lnBr button{display:grid;justify-items:center;align-content:center;gap:8px;min-height:92px;padding:14px 4px 12px;border:0;border-radius:16px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line);color:var(--mut);font:inherit;cursor:pointer;transition:box-shadow .2s,background .2s,color .2s,transform .15s}
+.lnBr button span{font-size:14px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.lnBr button[aria-checked=true]{background:var(--s1);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+.lnBr button[aria-checked=true] svg{animation:lnPop .35s cubic-bezier(.3,.7,.2,1.6)}
+.lnBr button:active{transform:scale(.96)}
+.lnBr.bad>div{box-shadow:0 0 0 1.5px var(--bad)}
+.seg.brs button{display:flex;align-items:center;justify-content:center;gap:6px}
 .lnL{background:none;border:0;color:var(--mut);font-size:16px;padding:10px;justify-self:center;cursor:pointer}
 .lnM{font-size:14px;line-height:1.45;color:var(--bad);margin:-4px 2px 0}
 .lnM.i{color:var(--mut)}
@@ -476,11 +486,36 @@ introR:"Guten Tag,\nfür die ausgeführten Arbeiten erlauben wir uns, Ihnen folg
 mailA:"Guten Tag,\n\nanbei erhalten Sie unser Angebot {nr} über {betrag}. Es ist gültig bis {datum}.\n\nBei Fragen melden Sie sich gerne.\n\nViele Grüße\n{firma}",
 mailR:"Guten Tag,\n\nanbei erhalten Sie unsere Rechnung {nr} über {betrag}. Bitte überweisen Sie den Betrag bis zum {datum}.\n\nVielen Dank für Ihren Auftrag.\n\nViele Grüße\n{firma}",
 rem:"Guten Tag,\n\nsicher ist es Ihrer Aufmerksamkeit entgangen: Unsere Rechnung {nr} über {betrag} war am {datum} fällig. Bitte überweisen Sie den offenen Betrag innerhalb der nächsten 7 Tage.\n\nSollten Sie bereits gezahlt haben, betrachten Sie diese Nachricht bitte als gegenstandslos.\n\nViele Grüße\n{firma}"};
-const TRADES=["Maler und Lackierer","Fliesenleger","Elektro","Sanitär und Heizung","Schreiner und Tischler","Dachdecker","Zimmerer","Trockenbau","Bodenleger","Maurer und Betonbau","Garten- und Landschaftsbau","Fenster und Türen","Metallbau","Hausmeisterservice"];
+const TRADES=["Augenoptik","Maler und Lackierer","Fliesenleger","Elektro","Sanitär und Heizung","Schreiner und Tischler","Dachdecker","Zimmerer","Trockenbau","Bodenleger","Maurer und Betonbau","Garten- und Landschaftsbau","Fenster und Türen","Metallbau","Hausmeisterservice"];
 const PWAY=["Überweisung","Bar","EC- oder Kreditkarte","PayPal"];
+/* ---------- Branchen ---------- */
+P.glasses='<circle cx="6.5" cy="14.5" r="3.6"/><circle cx="17.5" cy="14.5" r="3.6"/><path d="M10.1 13.7c1.2-.9 2.6-.9 3.8 0M2.9 14.5l1.3-6.4A2 2 0 0 1 6.2 6.5H7.5M21.1 14.5l-1.3-6.4a2 2 0 0 0-2-1.6h-1.3"/>';
+P.bolt='<path d="M13.2 2.8 4.8 13.6h6.4l-1.1 7.6 8.4-10.8h-6.4z"/>';
+P.drop='<path d="M12 3.3s6.6 7 6.6 11.4a6.6 6.6 0 0 1-13.2 0C5.4 10.3 12 3.3 12 3.3z"/><path d="M9 15.2a3 3 0 0 0 3 3"/>';
+const BR={
+ optik:{l:"Augenoptik",s:"Brillen und Kontaktlinsen",ic:"glasses",tr:"Augenoptik",firm:"Mustermann Optik",
+  ph:"z. B. Gleitsichtbrille für Frau Becker, Titanfassung, Kunststoffgläser 1,6 mit Entspiegelung, vorher Sehtest.",
+  tpl:["Gleitsichtbrille mit Entspiegelung","Einstärkenbrille Kunststoff 1,5","Sonnenbrille mit Sehstärke","Monatslinsen für 6 Monate"],
+  tx:{introA:"Guten Tag,\nvielen Dank für Ihren Besuch. Gerne erstellen wir Ihnen folgenden Kostenvoranschlag für Ihre neue Sehhilfe:",introR:"Guten Tag,\nvielen Dank für Ihren Einkauf. Für Ihre neue Sehhilfe berechnen wir Ihnen:",hinw:"Die Preise der Brillengläser richten sich nach Ihren Sehwerten und den gewählten Veredelungen. Ein möglicher Zuschuss Ihrer Krankenkasse ist nicht abgezogen."},
+  ai:"Der Betrieb ist ein Augenoptiker. Führe Sehtest, Fassung, Brillengläser (je Glas), Veredelungen (Entspiegelung, Hartschicht, Blaulichtfilter, Tönung) sowie Zentrierung und Anpassung als Positionen mit Preis auf. Kontaktlinsen rechnest du je Box. Arbeitsstunden und Anfahrt nur, wenn ausdrücklich nötig (z. B. Hausbesuch).",
+  p:r=>[["Sehtest und Augenglasbestimmung","Stk",20],["Fassung Kunststoff","Stk",89],["Fassung Titan","Stk",189],["Einstärkenglas Kunststoff 1,5","Stk",39],["Einstärkenglas Kunststoff 1,6","Stk",79],["Gleitsichtglas Kunststoff 1,5","Stk",189],["Gleitsichtglas Kunststoff 1,6","Stk",289],["Arbeitsplatzglas Kunststoff 1,5","Stk",149],["Superentspiegelung mit Hartschicht","Stk",29],["Blaulichtfilter","Stk",25],["Tönung, Sonnenschutz 85 %","Stk",19],["Zentrierung, Einschleifen und Anpassung","Stk",25],["Kontaktlinsenanpassung und Kontrolle","pausch.",49],["Monatslinsen, 6er-Box","Box",39],["Pflegemittel All-in-One, 360 ml","Fl.",12.9]]},
+ elektro:{l:"Elektriker",s:"Installation, Verteiler, Prüfung",ic:"bolt",tr:"Elektro",firm:"Mustermann Elektrotechnik",
+  ph:"z. B. Wohnzimmer bei Familie Becker, 5 neue Steckdosen und 2 Lichtschalter, Leitungen unter Putz.",
+  tpl:["5 neue Steckdosen setzen","Unterverteilung erneuern","E-Check Wohnung","Wallbox installieren"],tx:{},
+  ai:"Der Betrieb ist ein Elektroinstallateur. Kalkuliere Leitungen, Dosen, Sicherungen und Kleinmaterial. Bei Neuinstallationen gehört eine Prüfung mit Prüfprotokoll nach DIN VDE 0100-600 dazu.",
+  p:r=>[["Arbeitsstunde Geselle","Std",r],["Arbeitsstunde Meister","Std",72],["Mantelleitung NYM-J 3×1,5 mm²","m",1.6],["Mantelleitung NYM-J 5×2,5 mm²","m",3.2],["Zuleitung NYM-J 5×6 mm²","m",7.9],["Unterputzdose","Stk",0.9],["Schlitze stemmen und verputzen","m",14],["Leitungsschutzschalter B16","Stk",6.5],["FI-Schutzschalter 40 A, 30 mA","Stk",39],["Überspannungsschutz Typ 2","Stk",145],["E-Check Prüfung nach DIN VDE 0105-100","pausch.",149],["Anfahrt","pausch.",35],["Kleinmaterial","pausch.",25]]},
+ sanitaer:{l:"Sanitär",s:"Bad, Wasser und Heizung",ic:"drop",tr:"Sanitär und Heizung",firm:"Mustermann Haustechnik",
+  ph:"z. B. Bad bei Familie Becker, etwa 8 m², Dusche bodengleich, WC und Waschtisch tauschen, alte Fliesen raus.",
+  tpl:["WC und Waschtisch tauschen","Dusche bodengleich umbauen","2 Heizkörper tauschen","Bad 8 m² neu fliesen"],tx:{},
+  ai:"Der Betrieb ist ein Sanitär- und Heizungsbauer. Kalkuliere Demontage, Rohrleitungen, Anschlussmaterial, Abdichtung, Montage sowie Druckprobe und Inbetriebnahme.",
+  p:r=>[["Arbeitsstunde Geselle","Std",r],["Arbeitsstunde Meister","Std",72],["Sanitärobjekt demontieren","Stk",45],["WC wandhängend montieren inkl. Vorwandelement","Stk",440],["Waschtisch montieren und anschließen","Stk",120],["Mehrschichtverbundrohr 16 mm","m",9.5],["Abflussrohr HT DN 50","m",6.8],["Verbundabdichtung Dusche","m²",28],["Fliesen verlegen","m²",45],["Fliesenkleber Flex, 25 kg","Sack",24.9],["Fugenmasse, 5 kg","Sack",14.5],["Heizkörper montieren und anschließen","Stk",120],["Anfahrt","pausch.",35],["Entsorgung Altmaterial","pausch.",80]]}};
+const BRK=Object.keys(BR);
+const txDef=br=>Object.assign({},TX,(BR[br]||{}).tx||{});
+function setBr(br){if(!BR[br])return;const od=txDef(S.branche),nd=txDef(br);S.branche=br;for(const k in nd)if(S.tx[k]===od[k])S.tx[k]=nd[k];if(S.portal&&!S.portal.trades.length)S.portal.trades=[BR[br].tr]}
+function addBrPrices(){const B=BR[S.branche];if(!B)return 0;const have=new Set(S.prices.map(p=>p.d.toLowerCase()));let n=0;B.p(S.rate).forEach(x=>{if(!have.has(x[0].toLowerCase())){S.prices.push({id:uid(),d:x[0],u:x[1],p:x[2]});n++}});return n}
 
 function blankPortal(){return{pub:false,pubJ:"",name:"",trades:[],about:"",master:false,since:"",plz:"",ort:"",area:"",st:"now",from:"",days:"",note:"",tel:"",mail:"",wa:"",web:"",logo:"",refs:[]}}
-function blank(){return{v:4,firma:{name:"Mustermann Handwerk",inh:"Max Mustermann",str:"Werkstattweg 5",plz:"64720",ort:"Michelstadt",tel:"06061 555 010",mail:"info@mustermann-handwerk.example",ustid:"",stnr:"007/123/45678",iban:"DE02 1203 0000 0000 2020 51",bic:"BYLADEM1001",bank:"Musterbank"},rate:58,vat:19,klein:false,ziel:14,gueltig:30,sk:0,skT:7,nA:1,nR:1,nK:1001,tx:Object.assign({},TX),customers:[],prices:[],portal:blankPortal(),demo:false}}
+function blank(){return{v:4,firma:{name:"Mustermann Handwerk",inh:"Max Mustermann",str:"Werkstattweg 5",plz:"64720",ort:"Michelstadt",tel:"06061 555 010",mail:"info@mustermann-handwerk.example",ustid:"",stnr:"007/123/45678",iban:"DE02 1203 0000 0000 2020 51",bic:"BYLADEM1001",bank:"Musterbank"},rate:58,vat:19,klein:false,ziel:14,gueltig:30,sk:0,skT:7,nA:1,nR:1,nK:1001,tx:Object.assign({},TX),customers:[],prices:[],portal:blankPortal(),demo:false,branche:""}}
 
 let S,PDB=null,DB=null,UID=null,W={},DBST="local",dbReady=false,syncT=0,syncing=false,again=false,SM=null,IMG=false,D=null,DL=null,SHEET=null,UNDO=null,toastT=0,CF=null;
 let PROF=null,PERR="",psub=false;
@@ -497,7 +532,7 @@ function norm(x){
   x.tx=Object.assign({},TX,x.tx||{});for(const k in x.tx)x.tx[k]=str(x.tx[k],3000);
   if(x.n&&!x.nA){x.nA=x.n;x.nR=x.n}delete x.n;
   ["rate","vat","ziel","gueltig","nA","nR","nK","sk","skT"].forEach(k=>{x[k]=x[k]!==""&&x[k]!=null&&isFinite(+x[k])?+x[k]:b[k]});
-  x.klein=!!x.klein;x.demo=!!x.demo;x.bk=okIso(x.bk)?x.bk:"";x.v=4;x.portal=normPortal(x.portal);
+  x.klein=!!x.klein;x.demo=!!x.demo;x.branche=BR[x.branche]?x.branche:"";x.bk=okIso(x.bk)?x.bk:"";x.v=4;x.portal=normPortal(x.portal);
   x.prices=(Array.isArray(x.prices)?x.prices:[]).map(p=>({id:okId(p&&p.id),d:str(p&&p.d,200),u:str(p&&p.u,12)||"Stk",p:Math.max(0,+(p&&p.p)||0)}));
   x.customers=(Array.isArray(x.customers)?x.customers:[]).filter(c=>c&&typeof c==="object").map(c=>{c.id=okId(c.id);["name","addr","site","phone","mail","note","leit","kd"].forEach(k=>c[k]=str(c[k],k==="note"?3000:200));if(!c.kd)c.kd="K-"+(x.nK++);
     c.docs=(Array.isArray(c.docs)?c.docs:[]).filter(d=>d&&typeof d==="object").map(d=>{d.id=okId(d.id);d.ts=+d.ts||Date.now();d.type=d.type==="Rechnung"?"Rechnung":"Angebot";d.iso=okIso(d.iso)?d.iso:fromDe(d.date);delete d.date;
@@ -527,35 +562,64 @@ function model(d){const out=[],nm=nums(d);let cur=null,sum=0;const fl=()=>{if(cu
 function st(d){if(d.type==="Angebot")return d.inv&&d.status==="Angenommen"?"Abgerechnet":d.status;if(d.status==="Offen"&&d.due&&d.due<today())return"Überfällig";return d.status}
 const pill=d=>{const s=st(d);return'<span class="pill p-'+s+'"><i></i>'+s+'</span>'};
 
-function gen(text,rate){
-  const t=String(text||"").toLowerCase(),pos=[],m=t.match(/(\d+(?:[.,]\d+)?)\s*(?:m²|m2|qm|quadratmeter)/),area=m?parseFloat(m[1].replace(",",".")):null;let title="Auftrag";
-  const add=(d,q,u,p,f)=>pos.push({d,q:Math.round(q*10)/10,u,p,f:!!f});
-  if(/flies/.test(t)){const a=area||8;title="Fliesenarbeiten";add("Alte Fliesen entfernen",Math.ceil(a*.75),"Std",rate);add("Untergrund grundieren",a,"m²",4.5);add("Fliesenkleber",Math.ceil(a/2),"Sack",24.9,1);add("Fliesen verlegen",Math.ceil(a*1.75),"Std",rate);add("Fugenmasse",Math.ceil(a/4),"Sack",14.5);add("Entsorgung Altmaterial",1,"pausch.",80,1)}
+function gen(text,rate,br){
+  if(br===undefined)br=S&&S.branche||"";
+  const t=String(text||"").toLowerCase(),pos=[],m=t.match(/(\d+(?:[.,]\d+)?)\s*(?:m²|m2|qm|quadratmeter)/),area=m?parseFloat(m[1].replace(",",".")):null;let title="Auftrag",trip=br!=="optik";
+  const add=(d,q,u,p,f)=>pos.push({d,q:Math.round(q*10)/10,u,p,f:!!f}),num0=(re,d)=>{const mm=t.match(re);return mm?parseInt(mm[1],10):d};
+  if(/brille|gleitsicht|fassung|gläser|kontaktlins|monatslins|tageslins|sehtest/.test(t)){trip=false;
+    if(/kontaktlins|monatslins|tageslins/.test(t)){const mo=num0(/(\d+)\s*monat/,6);title="Kontaktlinsen";add("Kontaktlinsenanpassung und Kontrolle",1,"pausch.",49);add("Monatslinsen, 6er-Box",Math.max(2,Math.ceil(mo/6)*2),"Box",39);add("Pflegemittel All-in-One, 360 ml",Math.max(1,Math.ceil(mo/3)),"Fl.",12.9)}
+    else{const gl=/gleitsicht/.test(t),son=/sonne/.test(t),arb=/arbeitsplatz|bildschirm/.test(t),ti=/titan/.test(t),hi=/1[,.]6/.test(t),cnt=num0(/(\d+)\s*(?:brillen|mitarbeiter)/,1);
+      title=(gl?"Gleitsichtbrille":son?"Sonnenbrille mit Sehstärke":arb?"Bildschirmarbeitsplatzbrille":"Einstärkenbrille")+(cnt>1?" ("+cnt+" Stk)":"");
+      add("Sehtest und Augenglasbestimmung",cnt,"Stk",20);add(ti?"Fassung Titan":"Fassung Kunststoff",cnt,"Stk",ti?189:89,1);
+      add(gl?"Gleitsichtglas Kunststoff "+(hi?"1,6":"1,5"):arb?"Arbeitsplatzglas Kunststoff 1,5":"Einstärkenglas Kunststoff "+(hi?"1,6":"1,5"),2*cnt,"Stk",gl?(hi?289:189):arb?149:(hi?79:39));
+      add("Superentspiegelung mit Hartschicht",2*cnt,"Stk",29);if(son)add("Tönung, Sonnenschutz 85 %",2*cnt,"Stk",19);if(arb||/blau/.test(t))add("Blaulichtfilter",2*cnt,"Stk",25);add("Zentrierung, Einschleifen und Anpassung",cnt,"Stk",25)}}
+  else if(/flies/.test(t)){const a=area||8;title="Fliesenarbeiten";add("Alte Fliesen entfernen",Math.ceil(a*.75),"Std",rate);add("Untergrund grundieren",a,"m²",4.5);add("Fliesenkleber",Math.ceil(a/2),"Sack",24.9,1);add("Fliesen verlegen",Math.ceil(a*1.75),"Std",rate);add("Fugenmasse",Math.ceil(a/4),"Sack",14.5);add("Entsorgung Altmaterial",1,"pausch.",80,1)}
+  else if(/heizk|heizung/.test(t)){const n=num0(/(\d+)\s*(?:neue\s*)?heizk/,1);title="Heizkörper tauschen";add("Anlage entleeren, wieder befüllen und entlüften",2,"Std",rate);add("Alten Heizkörper demontieren",n,"Stk",45);add("Heizkörper montieren und anschließen",n,"Stk",120);add("Thermostatventil und Rücklaufverschraubung",n,"Stk",38);add("Entsorgung Altmaterial",1,"pausch.",80,1)}
+  else if(/dusche|duschwanne/.test(t)){const a=area||4;title="Dusche bodengleich umbauen";add("Alte Duschtasse oder Wanne demontieren",1,"Stk",120);add("Bodenablauf oder Duschrinne setzen",1,"Stk",240);add("Estrich im Gefälle herstellen",Math.min(a,3),"m²",65,!area);add("Verbundabdichtung Dusche",a,"m²",28,!area);add("Wasser- und Abwasseranschlüsse anpassen",4,"Std",rate,1);add("Entsorgung Altmaterial",1,"pausch.",80,1)}
+  else if(/\bwc\b|toilette|waschtisch|waschbecken|armatur|abfluss|rohr/.test(t)){const w=/\bwc\b|toilette/.test(t),wt=/waschtisch|waschbecken/.test(t);title=w&&wt?"WC und Waschtisch tauschen":w?"WC tauschen":wt?"Waschtisch tauschen":"Sanitärarbeiten";
+    if(w||wt){add("Sanitärobjekt demontieren",(w?1:0)+(wt?1:0),"Stk",45);if(w)add("WC wandhängend montieren inkl. Vorwandelement",1,"Stk",440);if(wt)add("Waschtisch montieren und anschließen",1,"Stk",120);add("Anschluss- und Befestigungsmaterial",1,"pausch.",45)}else{add("Rohrleitungsarbeiten",4,"Std",rate,1);add("Mehrschichtverbundrohr 16 mm",6,"m",9.5,1)}
+    add("Dichtheitsprüfung",.5,"Std",rate)}
+  else if(/verteil|sicherungskasten/.test(t)){title="Unterverteilung erneuern";add("Unterverteilung 3-reihig, bestückt",1,"Stk",290);add("FI-Schutzschalter 40 A, 30 mA",2,"Stk",39);add("Leitungsschutzschalter B16",12,"Stk",6.5,1);add("Verteiler montieren und verdrahten",6,"Std",rate,1);add("Prüfung und Prüfprotokoll nach DIN VDE 0100-600",1.5,"Std",rate)}
+  else if(/e-check|echeck|prüfung/.test(t)){title="E-Check";add("E-Check Prüfung nach DIN VDE 0105-100",1,"pausch.",149);add("Prüfprotokoll und Prüfplakette",1,"pausch.",25)}
+  else if(/wallbox|ladestation/.test(t)){title="Wallbox installieren";add("Zuleitung NYM-J 5×6 mm²",15,"m",7.9,1);add("Leitungsschutzschalter und FI Typ A EV",1,"Stk",89);add("Wallbox montieren und anschließen",3,"Std",rate);add("Inbetriebnahme, Prüfung, Anmeldung beim Netzbetreiber",1,"pausch.",95)}
+  else if(/steckdose|elektr|strom|leitung|schalter|leuchte|lampe/.test(t)){const mm=t.match(/(\d+)\s*(?:neue\s*)?(?:steckdose|schalter)/),n=mm?parseInt(mm[1],10):4;title="Elektroinstallation";add("Mantelleitung NYM-J 3×1,5 mm²",n*5,"m",1.6,1);add("Schlitze stemmen und verputzen",n*.8,"Std",rate,1);add("Steckdosen montieren und Prüfprotokoll ("+n+" Stk)",Math.max(1,n*.6),"Std",rate)}
   else if(/streich|maler|tapet|wand|decke/.test(t)){const b=area||40;title="Malerarbeiten";add("Abdecken und Abkleben",1.5,"Std",rate);add("Spachtelarbeiten",Math.ceil(b/20),"Std",rate,1);add("Streichen (2 Anstriche)",b*.2,"Std",rate)}
-  else if(/steckdose|elektr|strom|leitung|schalter/.test(t)){const mm=t.match(/(\d+)\s*(?:neue\s*)?(?:steckdose|schalter)/),n=mm?parseInt(mm[1],10):4;title="Elektroinstallation";add("Mantelleitung NYM-J 3×1,5 mm²",n*5,"m",1.6,1);add("Schlitze stemmen und verputzen",n*.8,"Std",rate,1);add("Steckdosen montieren und Prüfprotokoll ("+n+" Stk)",Math.max(1,n*.6),"Std",rate)}
+  else if(br==="optik"){title="Sehhilfe";add("Sehtest und Augenglasbestimmung",1,"Stk",20);add("Fassung Kunststoff",1,"Stk",89,1);add("Einstärkenglas Kunststoff 1,5",2,"Stk",39,1);add("Zentrierung, Einschleifen und Anpassung",1,"Stk",25)}
   else{add("Arbeitszeit (Schätzung)",8,"Std",rate,1);add("Material (Schätzung)",1,"pausch.",150,1)}
-  add("Anfahrt",1,"pausch.",35);
+  if(trip)add("Anfahrt",1,"pausch.",35);
   return{title,pos,hint:[]};
 }
-function seed(){
-  S=blank();S.demo=true;S.sk=2;S.skT=7;const r=S.rate,ago=n=>addD(today(),-n);
+const SEEDS={
+ "":{inv:["Wartezimmer 70 m² streichen","6 neue Steckdosen","WC 5 m² fliesen","Flur 25 m² streichen","Behandlungsraum 30 m² streichen"],wo:["Treppenhaus streichen","Treppenhaus renovieren",r=>[{k:"t",d:"Vorarbeiten"},{d:"Treppen und Geländer abdecken und abkleben",q:4,u:"Std",p:r},{d:"Risse und Löcher spachteln, schleifen",q:6,u:"Std",p:r},{d:"Spachtelmasse, 20 kg",q:2,u:"Sack",p:19.9},{k:"t",d:"Malerarbeiten"},{d:"Wände grundieren",q:180,u:"m²",p:2.2},{d:"Wände streichen, 2 Anstriche",q:180,u:"m²",p:7.5},{d:"Handlauf lackieren",q:24,u:"m",p:9.5,opt:true},{k:"t",d:"Baustelle"},{d:"Anfahrt",q:5,u:"pausch.",p:35},{d:"Entsorgung Kleinmengen",q:1,u:"pausch.",p:80}]],
+  ao:["Bad 8 m² neu fliesen",{d:"Silikonfugen im Duschbereich erneuern",q:6,u:"m",p:12.5,opt:true}],last:["5 neue Steckdosen im Wohnzimmer",["Leitungsweg vom Verteiler vor Ort prüfen.","Sind die Wände verputzt oder Trockenbau?"]],
+  p:r=>[["Arbeitsstunde Geselle","Std",r],["Arbeitsstunde Meister","Std",72],["Fliesen verlegen","m²",45],["Untergrund grundieren","m²",4.5],["Fliesenkleber Flex, 25 kg","Sack",24.9],["Fugenmasse, 5 kg","Sack",14.5],["Mantelleitung NYM-J 3×1,5 mm²","m",1.6],["Spachtelmasse, 20 kg","Sack",19.9],["Wände streichen, 2 Anstriche","m²",7.5],["Abdeckvlies, 25 m²","Rolle",29],["Anfahrt","pausch.",35],["Entsorgung Kleinmengen","pausch.",80]]},
+ optik:{inv:["Bildschirmarbeitsplatzbrille Titan","Einstärkenbrille Kunststoff 1,5","Monatslinsen für 6 Monate","Sonnenbrille mit Sehstärke","Gleitsichtbrille Kunststoff 1,6"],wo:["4 Arbeitsplatzbrillen für Mitarbeiter","Arbeitsplatzbrillen für 4 Mitarbeiter",r=>[{k:"t",d:"Sehtest"},{d:"Sehtest und Augenglasbestimmung",q:4,u:"Stk",p:20},{k:"t",d:"Brillen"},{d:"Fassung Kunststoff",q:4,u:"Stk",p:89},{d:"Arbeitsplatzglas Kunststoff 1,5",q:8,u:"Stk",p:149},{d:"Superentspiegelung mit Hartschicht",q:8,u:"Stk",p:29},{d:"Blaulichtfilter",q:8,u:"Stk",p:25,opt:true},{k:"t",d:"Service"},{d:"Zentrierung, Einschleifen und Anpassung",q:4,u:"Stk",p:25},{d:"Sehtest-Termin im Betrieb des Kunden",q:1,u:"pausch.",p:35}]],
+  ao:["Gleitsichtbrille mit Entspiegelung",{d:"Blaulichtfilter",q:2,u:"Stk",p:25,opt:true}],last:["Einstärkenbrille Titan",["Liegen aktuelle Sehwerte vom Augenarzt vor? Sonst Sehtest einplanen.","Zuschuss der Krankenkasse prüfen."]]},
+ elektro:{inv:["E-Check Praxisräume","6 neue Steckdosen","Unterverteilung erneuern","Küche 4 neue Steckdosen","Behandlungsraum 3 neue Steckdosen"],wo:["Treppenhausbeleuchtung","Treppenhausbeleuchtung erneuern",r=>[{k:"t",d:"Demontage"},{d:"Alte Leuchten demontieren und entsorgen",q:3,u:"Std",p:r},{k:"t",d:"Installation"},{d:"Mantelleitung NYM-J 3×1,5 mm²",q:60,u:"m",p:1.6},{d:"LED-Leuchten mit Bewegungsmelder montieren",q:8,u:"Stk",p:48},{d:"Treppenlichtzeitschalter einbauen",q:1,u:"Stk",p:65},{d:"Notbeleuchtung je Etage",q:4,u:"Stk",p:89,opt:true},{k:"t",d:"Prüfung und Baustelle"},{d:"Prüfung und Prüfprotokoll nach DIN VDE 0100-600",q:2,u:"Std",p:r},{d:"Anfahrt",q:3,u:"pausch.",p:35}]],
+  ao:["Wallbox installieren",{d:"Überspannungsschutz Typ 2 nachrüsten",q:1,u:"Stk",p:145,opt:true}],last:["5 neue Steckdosen im Wohnzimmer",["Leitungsweg vom Verteiler vor Ort prüfen.","Sind die Wände verputzt oder Trockenbau?"]]},
+ sanitaer:{inv:["WC und Waschtisch tauschen","2 Heizkörper tauschen","WC 5 m² fliesen","Waschtisch tauschen","Heizkörper tauschen"],wo:["Steigleitungen Treppenhaus","Steigleitungen Treppenhaus erneuern",r=>[{k:"t",d:"Vorarbeiten"},{d:"Anlage entleeren, Leitungen absperren",q:2,u:"Std",p:r},{d:"Alte Stahlrohre demontieren",q:6,u:"Std",p:r},{k:"t",d:"Installation"},{d:"Mehrschichtverbundrohr 20 mm inkl. Formteile",q:48,u:"m",p:14.5},{d:"Rohrdämmung nach GEG",q:48,u:"m",p:4.9},{d:"Kugelhähne je Etage",q:4,u:"Stk",p:28},{d:"Hydraulischer Abgleich",q:1,u:"pausch.",p:390,opt:true},{k:"t",d:"Baustelle"},{d:"Druckprobe, befüllen und entlüften",q:2,u:"Std",p:r},{d:"Anfahrt",q:3,u:"pausch.",p:35},{d:"Entsorgung Altmaterial",q:1,u:"pausch.",p:80}]],
+  ao:["Bad 8 m² neu fliesen",{d:"Silikonfugen im Duschbereich erneuern",q:6,u:"m",p:12.5,opt:true}],last:["Dusche bodengleich umbauen",["Lage des Fallrohrs vor Ort prüfen.","Reicht das Gefälle für einen bodengleichen Ablauf?"]]}};
+function seed(br){
+  br=BR[br]?br:"";const Z=SEEDS[br];S=blank();S.demo=true;S.sk=2;S.skT=7;S.branche=br;S.tx=txDef(br);if(br)S.firma.name=BR[br].firm;const r=S.rate,ago=n=>addD(today(),-n);
   const C=(name,addr,phone,mail,note,site)=>({id:uid(),kd:"K-"+(S.nK++),name,addr,site:site||"",phone,mail,note:note||"",leit:"",docs:[]});
   const h=C("Praxis Dr. Hoffmann","Marktplatz 7, 64720 Michelstadt","06061 44220","praxis@hoffmann.example","Arbeiten nur mittwochs nachmittags."),
         b=C("Herr Yilmaz","Lindenweg 3, 64711 Erbach","0151 2345678","",""),
-        a=C("Familie Becker","Gartenstraße 12, 64720 Michelstadt","06061 123456","becker@example.de","Bad im OG, Termin Mitte Januar möglich."),
+        a=C("Familie Becker","Gartenstraße 12, 64720 Michelstadt","06061 123456","becker@example.de",br==="optik"?"Frau Becker: Gleitsicht, Brille sitzt rechts zu tief.":br==="elektro"?"Altbau, Leitungen teils noch zweiadrig.":"Bad im OG, Termin Mitte Januar möglich."),
         w=C("Wagner GbR","Bahnhofstraße 2, 64711 Erbach","06062 98765","buero@wagner-gbr.example","Schlüssel beim Hausmeister, Herr Roth.","Hauptstraße 40, 64711 Erbach");
-  const mk=(c,txt,type,ag,o)=>{const d=mkdoc(gen(txt,r),[],type,ago(ag));d.ts=Date.now()-ag*864e5;d.site=c.site;if(type==="Rechnung")d.pos.forEach(p=>p.f=false);Object.assign(d,o||{});if(d.status==="Bezahlt")d.pay=[{date:d.paid,amt:T(d).gross,way:"Überweisung"}];c.docs.unshift(d);return d};
-  mk(h,"Wartezimmer 70 m² streichen","Rechnung",130,{status:"Bezahlt",paid:ago(118),sent:ago(130)});
-  mk(b,"6 neue Steckdosen","Rechnung",92,{status:"Bezahlt",paid:ago(80),sent:ago(92)});
-  mk(h,"WC 5 m² fliesen","Rechnung",55,{status:"Bezahlt",paid:ago(41),sent:ago(55)});
-  mk(a,"Flur 25 m² streichen","Rechnung",33,{status:"Bezahlt",paid:ago(12),sent:ago(33)});
-  mk(h,"Behandlungsraum 30 m² streichen","Rechnung",28,{sent:ago(28)});
-  const wo=mk(w,"Treppenhaus streichen","Angebot",9,{status:"Angenommen",sent:ago(9),title:"Treppenhaus renovieren"});
-  wo.pos=[{k:"t",d:"Vorarbeiten"},{d:"Treppen und Geländer abdecken und abkleben",q:4,u:"Std",p:r},{d:"Risse und Löcher spachteln, schleifen",q:6,u:"Std",p:r},{d:"Spachtelmasse, 20 kg",q:2,u:"Sack",p:19.9},{k:"t",d:"Malerarbeiten"},{d:"Wände grundieren",q:180,u:"m²",p:2.2},{d:"Wände streichen, 2 Anstriche",q:180,u:"m²",p:7.5},{d:"Handlauf lackieren",q:24,u:"m",p:9.5,opt:true},{k:"t",d:"Baustelle"},{d:"Anfahrt",q:5,u:"pausch.",p:35},{d:"Entsorgung Kleinmengen",q:1,u:"pausch.",p:80}].map(normPos);
-  const ao=mk(a,"Bad 8 m² neu fliesen","Angebot",4,{status:"Gesendet",sent:ago(4)});ao.pos.forEach(p=>p.f=false);ao.pos.splice(ao.pos.length-1,0,normPos({d:"Silikonfugen im Duschbereich erneuern",q:6,u:"m",p:12.5,opt:true}));
-  mk(b,"5 neue Steckdosen im Wohnzimmer","Angebot",1,{hint:["Leitungsweg vom Verteiler vor Ort prüfen.","Sind die Wände verputzt oder Trockenbau?"]});
+  const mk=(c,txt,type,ag,o)=>{const d=mkdoc(gen(txt,r,br),[],type,ago(ag));d.ts=Date.now()-ag*864e5;d.site=c.site;if(type==="Rechnung")d.pos.forEach(p=>p.f=false);Object.assign(d,o||{});if(d.status==="Bezahlt")d.pay=[{date:d.paid,amt:T(d).gross,way:"Überweisung"}];c.docs.unshift(d);return d};
+  const iv=Z.inv;
+  mk(h,iv[0],"Rechnung",130,{status:"Bezahlt",paid:ago(118),sent:ago(130)});
+  mk(b,iv[1],"Rechnung",92,{status:"Bezahlt",paid:ago(80),sent:ago(92)});
+  mk(h,iv[2],"Rechnung",55,{status:"Bezahlt",paid:ago(41),sent:ago(55)});
+  mk(a,iv[3],"Rechnung",33,{status:"Bezahlt",paid:ago(12),sent:ago(33)});
+  mk(h,iv[4],"Rechnung",28,{sent:ago(28)});
+  const wo=mk(w,Z.wo[0],"Angebot",9,{status:"Angenommen",sent:ago(9),title:Z.wo[1]});
+  wo.pos=Z.wo[2](r).map(normPos);
+  const ao=mk(a,Z.ao[0],"Angebot",4,{status:"Gesendet",sent:ago(4)});ao.pos.forEach(p=>p.f=false);ao.pos.splice(Math.max(0,ao.pos.length-(br==="optik"?0:1)),0,normPos(Z.ao[1]));
+  mk(b,Z.last[0],"Angebot",1,{hint:Z.last[1]});
   S.customers=[b,a,w,h];
-  S.prices=[["Arbeitsstunde Geselle","Std",r],["Arbeitsstunde Meister","Std",72],["Fliesen verlegen","m²",45],["Untergrund grundieren","m²",4.5],["Fliesenkleber Flex, 25 kg","Sack",24.9],["Fugenmasse, 5 kg","Sack",14.5],["Mantelleitung NYM-J 3×1,5 mm²","m",1.6],["Spachtelmasse, 20 kg","Sack",19.9],["Wände streichen, 2 Anstriche","m²",7.5],["Abdeckvlies, 25 m²","Rolle",29],["Anfahrt","pausch.",35],["Entsorgung Kleinmengen","pausch.",80]].map(x=>({id:uid(),d:x[0],u:x[1],p:x[2]}));
+  S.prices=(br?BR[br].p:Z.p)(r).map(x=>({id:uid(),d:x[0],u:x[1],p:x[2]}));
+  if(br)S.portal.trades=[BR[br].tr];
   return S;
 }
 
@@ -603,7 +667,7 @@ function find(id){for(const c of S.customers)for(const d of c.docs)if(d.id===id)
 function cust(id){return S.customers.find(c=>c.id===id)}
 function snap(){UNDO=JSON.stringify(S)}
 function toast(m,u,act){TACT=act||null;$("tm").textContent=m;$("tu").textContent=act?act.l:"Rückgängig";$("tu").hidden=!(u||act);$("toast").classList.add("o");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("o"),u?6000:2800)}
-function mat(d){const s=(d.title+" "+d.pos.map(p=>p.d).join(" ")).toLowerCase();if(/flies/.test(s))return"Fliesen";if(/streich|maler|farbe|tapet/.test(s))return"Farben";if(/steckdose|schalter|elektr|leuchte/.test(s))return"Schalter, Steckdosen und Leuchten";if(/sanit|armatur|dusche|wc|waschtisch/.test(s))return"Armaturen und Sanitärobjekte";if(/parkett|laminat|boden/.test(s))return"Bodenbeläge";if(/dach/.test(s))return"Dachziegel";return"Materialien"}
+function mat(d){const s=(d.title+" "+d.pos.map(p=>p.d).join(" ")).toLowerCase();if(/brille|fassung|linse/.test(s))return"Fassungen und Brillengläser";if(/flies/.test(s))return"Fliesen";if(/streich|maler|farbe|tapet/.test(s))return"Farben";if(/steckdose|schalter|elektr|leuchte/.test(s))return"Schalter, Steckdosen und Leuchten";if(/sanit|armatur|dusche|wc|waschtisch/.test(s))return"Armaturen und Sanitärobjekte";if(/parkett|laminat|boden/.test(s))return"Bodenbeläge";if(/dach/.test(s))return"Dachziegel";return"Materialien"}
 const hint=d=>S.tx.hinw.replace(/\{material\}/g,mat(d));
 function fill(t,d){const g=T(d),c=find(d.id);return String(t).replace(/\{nr\}/g,d.nr).replace(/\{betrag\}/g,eur(d.type==="Rechnung"&&paidSum(d)?rest(d):g.gross)).replace(/\{datum\}/g,de(d.type==="Rechnung"?d.due:addD(d.iso,S.gueltig))).replace(/\{firma\}/g,S.firma.name).replace(/\{kunde\}/g,c?c.name:"")}
 function splitAddr(a){const m=/^(.*?),\s*(\d{4,5})\s+(.+)$/.exec(String(a||"").trim());return m?{str:m[1],plz:m[2],ort:m[3]}:{str:String(a||""),plz:"",ort:""}}
@@ -645,6 +709,7 @@ function R_home(){
   return'<div class="brand hb" style="margin:10px 0 14px">'+LOGO+'AngebotsPilot</div><p class="sub">'+esc(wd)+'</p><h1 class="lt">Übersicht</h1>'+saveNote()+bkNote()+
   '<div class="hx"><small>Umsatz '+y+', netto</small><b class="v" data-cu="'+r2(yr)+'">'+eur(yr)+'</b><span class="dl">'+(six>0?'+'+eur(six)+' <i>letzte 6 Monate</i>':'<i>Noch keine Zahlungen in den letzten 6 Monaten</i>')+'</span>'+lchart(M)+'</div>'+
   '<button class="rec" data-a="tab" data-t="new"><span class="mc">'+I("mic",24)+'</span><span><b>Neues Angebot aufnehmen</b><span>Sprechen, Fotos dazu, fertig.</span></span>'+I("chev",18)+'</button>'+
+  (BR[S.branche]?'':'<div class="grp ix" style="margin-top:12px"><button class="cell" data-a="go" data-t="firm"><span class="ico" style="color:var(--warn)">'+I("bld",19)+'</span><div class="cm"><div class="t1">Branche wählen</div><div class="t2">Augenoptik, Elektriker oder Sanitär</div></div><span class="chev">'+I("chev",16)+'</span></button></div>')+
   '<div class="sh">Offen</div><div class="grp ix kv">'+kv("Gesendet","doc","Angebote",oan+" warten auf Antwort",oa)+kv("Offen","euro","Rechnungen",orn+" offen, brutto",or)+kv("Überfällig","bell","Überfällig",ovn?ovn+" Rechnung"+(ovn>1?"en":"")+" anmahnen":"alles im Plan",ov,ovn>0)+'</div>'+
   (SA?'':'<div class="grp ix" style="margin-top:12px"><button class="cell" data-a="go" data-t="pedit"><span class="ico">'+I("globe",19)+'</span><div class="cm"><div class="t1">Portal-Profil</div><div class="t2">'+(Pp.pub?"Sichtbar im Portal":"Noch nicht veröffentlicht")+'</div></div>'+(Pp.pub?'<span class="pill p-'+pc.s+'"><i></i>'+pc.l+'</span>':'')+'<span class="chev">'+I("chev",16)+'</span></button></div>')+
   (tasks.length?'<div class="sh">Zu erledigen</div><div class="grp ix">'+tasks.slice(0,5).map(t=>'<button class="cell" data-a="opendoc" data-id="'+t[0].id+'"><span class="ico'+(t[3]==="bell"?"":" w")+'"'+(t[3]==="bell"?' style="color:var(--bad)"':'')+'>'+I(t[3],19)+'</span><div class="cm"><div class="t1">'+t[1]+'</div><div class="t2">'+esc(t[2])+'</div></div><span class="chev">'+I("chev",16)+'</span></button>').join("")+'</div>':'')+
@@ -671,10 +736,10 @@ function R_new(){
   '<div class="grp" style="margin-top:16px"><label class="fc"><span>Kunde</span><select id="sc"><option value="">Bitte wählen</option>'+c.map(x=>'<option value="'+x.id+'"'+(V.nc===x.id?" selected":"")+'>'+esc(x.name)+'</option>').join("")+'<option value="__new"'+(V.nc==="__new"?" selected":"")+'>Neuer Kunde …</option></select></label>'+(V.nc==="__new"?'<label class="fc"><span>Name des neuen Kunden</span><input id="nk" autocomplete="off" placeholder="z. B. Familie Schneider"></label>':'')+'</div>'+
   '<div class="step"><h3><i>1</i>Auftrag beschreiben</h3><p>Was ist zu tun, welche Maße, was ist zu beachten?</p>'+
   (D?'<button class="mic'+(V.rec?" on":"")+'" data-a="mic" id="mic"><span class="o">'+I(V.rec?"stop":"mic",26)+'</span><span><b>'+(V.rec?"Aufnahme läuft":"Sprachaufnahme starten")+'</b><small>'+(V.rec?"Tippen zum Beenden":"Einfach sprechen, der Text erscheint unten")+'</small></span></button>':'')+
-  '<textarea class="ta" id="txt" placeholder="z. B. Bad bei Familie Becker, etwa 8 m², Boden und Wände neu fliesen, alte Fliesen raus.">'+esc(V.text)+'</textarea>'+
+  '<textarea class="ta" id="txt" placeholder="'+esc(BR[S.branche]?BR[S.branche].ph:"z. B. Bad bei Familie Becker, etwa 8 m², Boden und Wände neu fliesen, alte Fliesen raus.")+'">'+esc(V.text)+'</textarea>'+
   (D?'':'<p class="ft" style="padding:8px 2px 0">Am Handy kannst du auch das Mikrofon der Tastatur nutzen.</p>')+
-  '<div class="tpl">'+["Bad 8 m² neu fliesen","Wohnzimmer 40 m² streichen","5 neue Steckdosen setzen","Decke 20 m² spachteln und streichen"].map(t=>'<button class="chip" data-a="tpl" data-t="'+esc(t)+'">'+esc(t)+'</button>').join("")+'</div></div>'+
-  '<div class="step"><h3><i>2</i>Fotos hinzufügen</h3><p>Optional. Die KI sieht Zustand und Umfang, die Fotos kommen auch ins PDF.</p><div class="ph">'+V.photos.map((p,i)=>'<div><img src="'+esc(p.url)+'" alt="Foto '+(i+1)+'"><button data-a="rmph" data-i="'+i+'" aria-label="Foto entfernen">'+I("x",14)+'</button></div>').join("")+(V.photos.length<4?'<label>'+I("cam",24)+'Foto<input type="file" id="fi" accept="image/*" multiple></label>':'')+'</div></div>'+
+  '<div class="tpl">'+(BR[S.branche]?BR[S.branche].tpl:["Bad 8 m² neu fliesen","Wohnzimmer 40 m² streichen","5 neue Steckdosen setzen","Decke 20 m² spachteln und streichen"]).map(t=>'<button class="chip" data-a="tpl" data-t="'+esc(t)+'">'+esc(t)+'</button>').join("")+'</div></div>'+
+  '<div class="step"><h3><i>2</i>Fotos hinzufügen</h3><p>Optional. '+(S.branche==="optik"?"Z. B. Rezept vom Augenarzt oder die Wunschfassung.":"Die KI sieht Zustand und Umfang, die Fotos kommen auch ins PDF.")+'</p><div class="ph">'+V.photos.map((p,i)=>'<div><img src="'+esc(p.url)+'" alt="Foto '+(i+1)+'"><button data-a="rmph" data-i="'+i+'" aria-label="Foto entfernen">'+I("x",14)+'</button></div>').join("")+(V.photos.length<4?'<label>'+I("cam",24)+'Foto<input type="file" id="fi" accept="image/*" multiple></label>':'')+'</div></div>'+
   '<div class="bs"><button class="btn" data-a="mk" id="mk"'+(V.busy?" disabled":"")+'>'+(V.busy?'<span class="spin"></span>Angebot wird erstellt …':I("spark",20)+'Angebot erstellen')+'</button><button class="btn s" data-a="mkempty"'+(V.busy?" disabled":"")+'>Leeres Angebot anlegen</button></div><p class="ft" id="mst" role="status" style="text-align:center"></p>';
 }
 function paper(d,c){
@@ -721,14 +786,15 @@ function blist(){const q=V.bq.toLowerCase(),l=all().filter(({c,d})=>{const s=st(
   return l.length?'<p class="ft" style="padding:0 4px 8px">'+l.length+' Beleg'+(l.length>1?"e":"")+' · zusammen '+eur(sum)+' brutto</p><div class="grp">'+l.map(x=>dcell(x)).join("")+'</div>':'<div class="empty">Keine Belege in dieser Ansicht.</div>'}
 function R_all(){return'<h1 class="lt">Belege</h1><label class="srch">'+I("search",18)+'<input id="bq" type="search" placeholder="Titel, Nummer oder Kunde" aria-label="Belege suchen" value="'+esc(V.bq)+'"></label><div class="chips" role="group" aria-label="Filter">'+FL.map(f=>'<button class="chip" data-a="flt" data-f="'+f+'" aria-pressed="'+(V.f===f)+'">'+(f==="Entwurf"?"Entwürfe":f==="Offen"?"Rechnungen offen":f)+'</button>').join("")+'</div><div id="bl">'+blist()+'</div>'}
 function R_more(){const it=(n,ic,t,s,a)=>'<button class="cell" data-a="'+(a||"go")+'" data-t="'+n+'"><span class="ico">'+I(ic,19)+'</span><div class="cm"><div class="t1">'+t+'</div>'+(s?'<div class="t2">'+s+'</div>':'')+'</div><span class="chev">'+I("chev",16)+'</span></button>';
-  return'<h1 class="lt">Mehr</h1><div style="height:8px"></div><div class="grp ix">'+it("price","list","Preisliste",S.prices.length+" Leistungen und Materialien")+it("firm","bld","Firmendaten",esc(S.firma.name))+it("calc","pct","Kalkulation und Steuern",eur(S.rate)+" je Stunde · "+(S.klein?"Kleinunternehmer":S.vat+" % MwSt.")+(S.sk?" · "+num(S.sk)+" % Skonto":""))+it("texts","txt","Texte und Vorlagen","Einleitung, Hinweis, E-Mails")+'</div>'+
+  return'<h1 class="lt">Mehr</h1><div style="height:8px"></div><div class="grp ix">'+it("price","list","Preisliste",S.prices.length+" Leistungen und Materialien")+it("firm","bld","Firmendaten",esc(S.firma.name)+(BR[S.branche]?" · "+BR[S.branche].l:""))+it("calc","pct","Kalkulation und Steuern",eur(S.rate)+" je Stunde · "+(S.klein?"Kleinunternehmer":S.vat+" % MwSt.")+(S.sk?" · "+num(S.sk)+" % Skonto":""))+it("texts","txt","Texte und Vorlagen","Einleitung, Hinweis, E-Mails")+'</div>'+
   (SA?'':'<div class="grp ix">'+it("pedit","globe","Portal-Profil",S.portal.pub?"Sichtbar · "+cap(S.portal).l:"Freie Kapazitäten zeigen, gefunden werden")+it("","search","Portal öffnen","So sehen Kunden das Portal","openportal")+'</div>')+
   '<div class="grp ix">'+it("acct","user","Konto",(lnAcc()?esc(lnAcc().mail):"Nicht angemeldet"))+it("sec","lock","Code-Sperre",lkOn()?"An":"Aus")+it("data","db","Daten und Sicherung",DBST==="cloud"?"In deinem Claude-Konto gespeichert":DBST==="err"?"Cloud-Speicherung gestört, lokal gesichert":DBST==="big"?"Einige Fotos nur lokal gespeichert":SA?"Nur auf diesem Gerät gespeichert":"Nur in diesem Browser gespeichert")+'</div>'+
   '<div class="sh">Erscheinungsbild</div><div class="seg" style="margin-top:0" role="group" aria-label="Erscheinungsbild">'+[["auto","Automatisch"],["light","Hell"],["dark","Dunkel"]].map(o=>'<button data-a="theme" data-v="'+o[0]+'" aria-pressed="'+(window.apThemeGet&&apThemeGet()===o[0])+'">'+o[1]+'</button>').join("")+'</div><p class="ft">Automatisch folgt der Einstellung deines Geräts.</p>'+
   '<div class="brand lg">'+LOGO.replace(/lg([bw])/g,"lm$1")+'AngebotsPilot</div><p class="ft" style="text-align:center">'+(SA?"Testversion ohne KI: Angebote werden mit einer einfachen Regel geschätzt. Deine Daten bleiben auf diesem Gerät.":"AngebotsPilot erstellt Angebote mit KI. Prüfe Mengen und Preise immer, bevor ein Beleg rausgeht.")+'</p>'}
 function plist(){const q=(V.pq||"").toLowerCase(),l=S.prices.map((p,i)=>({p,i})).filter(x=>x.p.d.toLowerCase().indexOf(q)>-1);return l.length?'<div class="grp">'+l.map(x=>'<button class="cell" data-a="eprice" data-i="'+x.i+'"><div class="cm"><div class="t1">'+esc(x.p.d)+'</div><div class="t2">je '+esc(x.p.u)+'</div></div><div class="cr">'+eur(x.p.p)+'</div></button>').join("")+'</div>':'<div class="empty">Keine Einträge.</div>'}
 function R_price(){return'<h1 class="lt">Preisliste</h1><p class="sub">Die KI nutzt diese Preise. Abweichungen werden im Angebot markiert.</p><label class="srch">'+I("search",18)+'<input id="ppq" type="search" placeholder="Suchen" aria-label="Preisliste durchsuchen" value="'+esc(V.pq||"")+'"></label><div id="pl">'+plist()+'</div>'}
-function R_firm(){const F=S.firma,k=n=>"firma."+n;return'<h1 class="lt">Firmendaten</h1><p class="sub">Erscheinen im Briefkopf, in der Fußzeile und in der E-Rechnung.</p><div class="sh">Betrieb</div><div class="grp">'+fc("Firmenname",k("name"),F.name)+fc("Inhaber",k("inh"),F.inh)+fc("Straße und Hausnummer",k("str"),F.str)+'<div class="g3" style="grid-template-columns:110px minmax(0,1fr);margin:0;gap:0">'+fc("PLZ",k("plz"),F.plz,"text")+fc("Ort",k("ort"),F.ort)+'</div>'+fc("Telefon",k("tel"),F.tel,"tel")+fc("E-Mail",k("mail"),F.mail,"email")+'</div>'+
+function brSeg(){return'<div class="sh">Branche</div><div class="seg brs" style="margin-top:0" role="radiogroup" aria-label="Branche">'+BRK.map(k=>'<button data-a="br" data-v="'+k+'" role="radio" aria-checked="'+(S.branche===k)+'" aria-pressed="'+(S.branche===k)+'">'+I(BR[k].ic,16)+BR[k].l+'</button>').join("")+'</div><p class="ft">'+(S.branche?"Vorlagen, Beispieltexte und die KI-Kalkulation richten sich nach deiner Branche.":"Wähle deine Branche, damit Vorlagen und Kalkulation zu deinem Betrieb passen.")+'</p>'}
+function R_firm(){const F=S.firma,k=n=>"firma."+n;return'<h1 class="lt">Firmendaten</h1><p class="sub">Erscheinen im Briefkopf, in der Fußzeile und in der E-Rechnung.</p>'+brSeg()+'<div class="sh">Betrieb</div><div class="grp">'+fc("Firmenname",k("name"),F.name)+fc("Inhaber",k("inh"),F.inh)+fc("Straße und Hausnummer",k("str"),F.str)+'<div class="g3" style="grid-template-columns:110px minmax(0,1fr);margin:0;gap:0">'+fc("PLZ",k("plz"),F.plz,"text")+fc("Ort",k("ort"),F.ort)+'</div>'+fc("Telefon",k("tel"),F.tel,"tel")+fc("E-Mail",k("mail"),F.mail,"email")+'</div>'+
   '<div class="sh">Steuer</div><div class="grp">'+fc("USt-IdNr.",k("ustid"),F.ustid,"text","DE123456789")+fc("Steuernummer",k("stnr"),F.stnr)+'</div><div class="sh">Bankverbindung</div><div class="grp">'+fc("Bank",k("bank"),F.bank)+fc("IBAN",k("iban"),F.iban)+fc("BIC",k("bic"),F.bic)+'</div><p class="ft">Änderungen werden sofort gespeichert.</p>'}
 function R_calc(){return'<h1 class="lt">Kalkulation und Steuern</h1><div class="sh">Preise</div><div class="grp">'+fc("Stundensatz in € (netto)","rate",S.rate,"n")+'</div><div class="sh">Umsatzsteuer</div><div class="grp"><label class="fc row"><span>Kleinunternehmer nach § 19 UStG</span><input type="checkbox" class="sw" data-k="klein" data-t="b"'+(S.klein?" checked":"")+'></label><label class="fc"><span>Mehrwertsteuersatz</span><select data-k="vat" data-t="n"'+(S.klein?" disabled":"")+'>'+[19,7,0].map(v=>'<option value="'+v+'"'+(S.vat===v?" selected":"")+'>'+v+' %</option>').join("")+'</select></label></div><p class="ft">Gilt für neue Belege. Bestehende Belege änderst du im Beleg selbst.</p>'+
   '<div class="sh">Zahlung</div><div class="grp">'+fc("Zahlungsziel in Tagen","ziel",S.ziel,"n")+fc("Skonto in % (0 = kein Skonto)","sk",S.sk,"n")+fc("Skonto bei Zahlung innerhalb von Tagen","skT",S.skT,"n")+fc("Angebote gültig in Tagen","gueltig",S.gueltig,"n")+'</div><div class="sh">Nummernkreise</div><div class="grp">'+fc("Nächste Angebotsnummer","nA",S.nA,"n")+fc("Nächste Rechnungsnummer","nR",S.nR,"n")+fc("Nächste Kundennummer","nK",S.nK,"n")+'</div><p class="ft">Rechnungsnummern müssen fortlaufend und eindeutig sein.</p>'}
@@ -936,7 +1002,8 @@ function thumb(f,mx,q){return new Promise(res=>{const u=URL.createObjectURL(f),i
 const nn=(x,d)=>{const n=parseFloat(x);return isFinite(n)&&n>=0?n:d};
 async function ai(text,photos){
   const pl=S.prices.map(p=>"- "+p.d+": "+p.p+" € je "+p.u).join("\n");
-  const pr="Du kalkulierst für den deutschen Handwerksbetrieb „"+S.firma.name+"“. Erstelle aus der Auftragsbeschreibung"+(photos.length?" und den "+photos.length+" angehängten Baustellenfotos":"")+" ein Angebot.\nStundensatz: "+S.rate+" € netto.\nPreisliste des Betriebs (bevorzugt verwenden, Preise und Bezeichnungen exakt übernehmen):\n"+pl+"\n\nAuftragsbeschreibung:\n"+text+"\n\nRegeln: Nur Positionen, die aus Text oder Fotos folgen. Gliedere größere Aufträge mit Zwischentiteln (Eintrag {\"t\":\"Titel\"}), z. B. Vorarbeiten, Hauptarbeiten, Baustelle. Sinnvolle Zusatzleistungen, die der Kunde nicht verlangt hat, darfst du als optionale Position mit \"opt\":true anbieten (höchstens 2). Vom Kunden selbst auszuwählende Materialien (Fliesen, Wandfarbe, Steckdosen, Schalter, Leuchten, Armaturen, Sanitärobjekte, Bodenbeläge, Dachziegel) führst du NICHT als Position auf, auch nicht mit Schätzpreis. Sie stehen nur im Hinweistext des Belegs. Arbeitszeit, Anfahrt, Entsorgung und Hilfsmaterial (Kleber, Fugenmasse, Grundierung, Kabel, Spachtelmasse) kalkulierst du normal. Erfinde keine Maße: Sind Mengen weder genannt noch erkennbar, schätze vorsichtig und setze f auf true. Rechne Materialverschnitt ein. Alle Preise netto in Euro. Nenne in hinweise höchstens 3 kurze Dinge, die der Handwerker prüfen sollte.\nAntworte ausschließlich mit JSON in dieser Form: {\"title\":\"kurzer Titel\",\"positions\":[{\"t\":\"Vorarbeiten\"},{\"d\":\"Leistung\",\"q\":1,\"u\":\"Std\",\"p\":58,\"f\":false,\"opt\":false}],\"hinweise\":[\"…\"]}";
+  const B=BR[S.branche],op=S.branche==="optik";
+  const pr="Du kalkulierst für den deutschen "+(op?"Augenoptik-Betrieb":"Handwerksbetrieb")+" „"+S.firma.name+"“."+(B?" "+B.ai:"")+" Erstelle aus der Auftragsbeschreibung"+(photos.length?" und den "+photos.length+" angehängten "+(op?"Fotos":"Baustellenfotos"):"")+" ein Angebot.\nStundensatz: "+S.rate+" € netto.\nPreisliste des Betriebs (bevorzugt verwenden, Preise und Bezeichnungen exakt übernehmen):\n"+pl+"\n\nAuftragsbeschreibung:\n"+text+"\n\nRegeln: Nur Positionen, die aus Text oder Fotos folgen. Gliedere größere Aufträge mit Zwischentiteln (Eintrag {\"t\":\"Titel\"}), z. B. Vorarbeiten, Hauptarbeiten, Baustelle. Sinnvolle Zusatzleistungen, die der Kunde nicht verlangt hat, darfst du als optionale Position mit \"opt\":true anbieten (höchstens 2). "+(op?"":"Vom Kunden selbst auszuwählende Materialien (Fliesen, Wandfarbe, Steckdosen, Schalter, Leuchten, Armaturen, Sanitärobjekte, Bodenbeläge, Dachziegel) führst du NICHT als Position auf, auch nicht mit Schätzpreis. Sie stehen nur im Hinweistext des Belegs. Arbeitszeit, Anfahrt, Entsorgung und Hilfsmaterial (Kleber, Fugenmasse, Grundierung, Kabel, Spachtelmasse) kalkulierst du normal. ")+" Erfinde keine Maße: Sind Mengen weder genannt noch erkennbar, schätze vorsichtig und setze f auf true. Rechne Materialverschnitt ein. Alle Preise netto in Euro. Nenne in hinweise höchstens 3 kurze Dinge, die der "+(op?"Optiker":"Handwerker")+" prüfen sollte.\nAntworte ausschließlich mit JSON in dieser Form: {\"title\":\"kurzer Titel\",\"positions\":[{\"t\":\"Vorarbeiten\"},{\"d\":\"Leistung\",\"q\":1,\"u\":\"Std\",\"p\":58,\"f\":false,\"opt\":false}],\"hinweise\":[\"…\"]}";
   const o={cache:false};if(photos.length&&IMG)o.images=photos.map(p=>p.file);
   const r=await SM.json(pr,o);
   if(!r||!Array.isArray(r.positions)||!r.positions.length)throw new Error("leer");
@@ -1032,10 +1099,10 @@ document.addEventListener("click",e=>{
   case"nprice":openSheet("price",{});break;
   case"eprice":openSheet("price",{i:+b.dataset.i});break;
   case"rdel":{snap();S.prices.splice(SHEET.p.i,1);save();closeSheet();render();toast("Eintrag gelöscht",1);break}
-  case"txreset":confirmSheet("Alle Texte auf den Standard zurücksetzen?","Zurücksetzen",()=>{snap();S.tx=Object.assign({},TX);save();render();toast("Standardtexte wiederhergestellt",1)});break;
+  case"txreset":confirmSheet("Alle Texte auf den Standard zurücksetzen?","Zurücksetzen",()=>{snap();S.tx=txDef(S.branche);save();render();toast("Standardtexte wiederhergestellt",1)});break;
   case"backup":dl("AngebotsPilot Sicherung "+today()+".json",JSON.stringify(S,null,1)).then(ok=>{if(ok){S.bk=today();save();askPersist();if(!SHEET&&(V.n==="home"||V.n==="data"))render()}});break;
   case"copyjson":copy(JSON.stringify(S),"Daten kopiert");break;
-  case"demo":confirmSheet("Beispieldaten laden? Deine aktuellen Kunden und Belege werden ersetzt.","Beispieldaten laden",()=>{snap();const pp=S.portal;seed();S.portal=pp;save();tab("home");toast("Beispieldaten geladen",1)});break;
+  case"demo":confirmSheet("Beispieldaten laden? Deine aktuellen Kunden und Belege werden ersetzt.","Beispieldaten laden",()=>{snap();const pp=S.portal;seed(S.branche);S.portal=pp;save();tab("home");toast("Beispieldaten geladen",1)});break;
   case"wipe":confirmSheet("Wirklich alle Kunden, Belege und Preise löschen? Firmendaten, Texte und Portal-Profil bleiben erhalten.","Alles löschen",()=>{snap();const f=S.firma,tx=S.tx,r=S.rate,pp=S.portal;S=blank();S.firma=f;S.tx=tx;S.rate=r;S.portal=pp;save();tab("home");toast("Alle Daten gelöscht",1)});break;
   case"pcap":S.portal.st=b.dataset.v;if(S.portal.st==="date"&&!S.portal.from)S.portal.from=addD(today(),14);save();render();break;
   case"ptr":{const t=b.dataset.v,L=S.portal.trades,i=L.indexOf(t);if(i>-1)L.splice(i,1);else L.push(t);save();b.setAttribute("aria-pressed",i<0);break}
@@ -1050,6 +1117,7 @@ document.addEventListener("click",e=>{
   case"lkset":lkOpen("set1",{cancel:true,after:()=>{render();toast("Code-Sperre ist an")}});break;
   case"lkchg":lkOpen("verify",{cancel:true,after:()=>{LKS.cancel=true;LKS.after=()=>{render();toast("Code geändert")};lkSwitch("set1")}});break;
   case"lkoff":lkOpen("verify",{cancel:true,after:()=>{const L=lkLoad()||{};lkStore({skip:true,t:L.t});lkOk();setTimeout(()=>{render();toast("Code-Sperre ist aus")},400)}});break;
+  case"br":{const v=b.dataset.v;if(!BR[v]||S.branche===v)break;snap();setBr(v);save();render();toast("Branche: "+BR[v].l,1,{l:"Preisliste ergänzen",f:()=>{const n=addBrPrices();save();render();toast(n?n+" Einträge zur Preisliste hinzugefügt":"Preisliste ist schon vollständig")}});break}
   case"theme":if(window.apTheme)apTheme(b.dataset.v);render();break;
   case"lkt":{const L=lkLoad()||{};L.t=+b.dataset.v;lkStore(L);render();break}
   case"leaveportal":try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}tab("home");break;
@@ -1134,7 +1202,7 @@ function R_sec(){const L=lkLoad()||{},on=!!L.h,t=L.t==null?1:+L.t;
   '<p class="ft">Der Code sperrt die Bedienung der App. Die Daten selbst werden dadurch nicht verschlüsselt.</p>'}
 
 /* ---------- Anmeldung (Konto auf diesem Gerät) ---------- */
-const LNK="ap-acc";let LNPEND=false,LNM="login",LNBUSY=false;
+const LNK="ap-acc";let LNPEND=false,LNM="login",LNBUSY=false,LNBR="";
 P.user='<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6.2 7.5-6.2s6.6 2.2 7.5 6.2"/>';
 P.eye='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>';
 P.eyeo='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>';
@@ -1145,10 +1213,11 @@ function lnText(){const a=lnAcc();if(LNM==="reg")return a?["Neues Konto","Das bi
   const n=a&&a.name?String(a.name).trim().split(/\s+/)[0]:"";return["Willkommen zurück"+(n?", "+n:""),"Melde dich an, um fortzufahren"]}
 function lnField(ic,id,type,ph,ac,v){return'<label class="lnF" id="'+id+'_w">'+I(ic,24)+'<input id="'+id+'" type="'+type+'" placeholder="'+ph+'" autocomplete="'+ac+'"'+(type==="email"?' inputmode="email" autocapitalize="off" spellcheck="false"':'')+' value="'+esc(v||"")+'">'+(type==="password"?'<button type="button" class="lnE" data-ln="eye" aria-label="Passwort anzeigen">'+I("eye",24)+'</button>':'')+'</label>'}
 function lnForm(){const a=lnAcc(),reg=LNM==="reg";
-  return(reg?lnField("user","ln_n","text","Name","name"):"")+lnField("mail","ln_m","email","E-Mail","username",reg?"":(a&&a.mail)||"")+
+  return(reg?lnField("user","ln_n","text","Name","name"):"")+lnField("mail","ln_m","email","E-Mail","username",reg?"":(a&&a.mail)||"")+(reg?lnBrPick():"")+
   '<p class="lnM" id="ln_e" role="alert"></p><button class="lnB" type="submit" id="ln_b">'+(reg?"Konto erstellen":"Anmelden")+'</button>'+(reg?'<p class="lnM i" style="text-align:center;margin:2px 0 10px">Dein Konto wird nur auf diesem Gerät gespeichert. Geschützt wird es durch deinen Code.</p>':'<button type="button" class="lnL" data-ln="forgot">Andere E-Mail?</button>')}
+function lnBrPick(){return'<div class="lnBr" id="ln_br_w" role="radiogroup" aria-label="Deine Branche"><span class="lnBl">Deine Branche</span><div>'+BRK.map(k=>'<button type="button" data-ln="br" data-v="'+k+'" role="radio" aria-checked="'+(LNBR===k)+'">'+I(BR[k].ic,26)+'<span>'+BR[k].l+'</span></button>').join("")+'</div></div>'}
 function lnFoot(){const a=lnAcc();return LNM==="reg"?(a?'<span>Doch nicht?</span><button type="button" data-ln="login">Zur Anmeldung</button>':'<span>Schon ein Konto?</span><button type="button" data-ln="login">Anmelden</button>'):'<span>Noch keinen Account?</span><button type="button" data-ln="reg">Registrieren</button>'}
-function lnOpen(o){o=o||{};if(!lnOk())return false;LNM=lnAcc()?"login":"reg";LNBUSY=false;let el=$("lnx");if(!el){el=document.createElement("div");el.id="lnx";el.setAttribute("role","dialog");el.setAttribute("aria-label","Anmeldung");document.body.appendChild(el)}
+function lnOpen(o){o=o||{};if(!lnOk())return false;LNM=lnAcc()?"login":"reg";LNBUSY=false;LNBR=S&&S.branche||"";let el=$("lnx");if(!el){el=document.createElement("div");el.id="lnx";el.setAttribute("role","dialog");el.setAttribute("aria-label","Anmeldung");document.body.appendChild(el)}
   const t=lnText();el.className="lnx"+(o.delay&&$("spl")?" dl":"");
   el.innerHTML='<div class="lnI"><div class="lnA">'+LNARROW+'</div><h1 class="lnH" id="ln_h">'+esc(t[0])+'</h1><p class="lnP" id="ln_s">'+esc(t[1])+'</p><form class="lnC" id="ln_f" novalidate>'+lnForm()+'</form><div class="lnS" id="ln_ft">'+lnFoot()+'</div></div>';
   document.body.classList.add("locked");return true}
@@ -1159,18 +1228,22 @@ function lnClose(){const el=$("lnx");if(!el)return;el.removeAttribute("id");el.c
 async function lnSubmit(){if(LNBUSY)return;const reg=LNM==="reg",m=($("ln_m").value||"").trim().toLowerCase(),n=reg?($("ln_n").value||"").trim():"";
   if(reg&&!n)return lnErr("Bitte gib deinen Namen ein.",["ln_n"]);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return lnErr("Bitte gib eine gültige E-Mail-Adresse ein.",["ln_m"]);
+  if(reg&&!BR[LNBR])return lnErr("Bitte wähle deine Branche.",["ln_br"]);
   LNBUSY=true;
-  if(reg){try{localStorage.setItem(LNK,JSON.stringify({name:n.slice(0,80),mail:m.slice(0,120),since:today()}))}catch(e){LNBUSY=false;return lnErr("Das Konto konnte auf diesem Gerät nicht gespeichert werden.")}lnDone();return}
+  if(reg){const first=!lnAcc();try{localStorage.setItem(LNK,JSON.stringify({name:n.slice(0,80),mail:m.slice(0,120),since:today(),br:LNBR}))}catch(e){LNBUSY=false;return lnErr("Das Konto konnte auf diesem Gerät nicht gespeichert werden.")}
+    if(S.branche!==LNBR){if(first&&S.demo){const pp=S.portal;seed(LNBR);S.portal=pp;setBr(LNBR)}else{setBr(LNBR);if(!S.prices.length)addBrPrices()}save()}
+    lnDone();return}
   const a=lnAcc();if(!a){LNBUSY=false;return lnSwitch("reg")}
   if(a.mail===m){lnDone();return}LNBUSY=false;lnErr("Zu dieser E-Mail gibt es auf diesem Gerät kein Konto.",["ln_m"])}
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="ln_f"){e.preventDefault();lnSubmit()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ln]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.ln;
   if(k==="eye"){const i=b.parentNode.querySelector("input"),sh=i.type==="password";i.type=sh?"text":"password";b.innerHTML=I(sh?"eyeo":"eye",24);b.setAttribute("aria-label",sh?"Passwort verbergen":"Passwort anzeigen");return}
   if(k==="reg"||k==="login"){lnSwitch(k);return}
+  if(k==="br"){LNBR=b.dataset.v;document.querySelectorAll(".lnBr button").forEach(x=>x.setAttribute("aria-checked",String(x===b)));const w=$("ln_br_w");if(w)w.classList.remove("bad");const e2=$("ln_e");if(e2&&/Branche/.test(e2.textContent))e2.textContent="";try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}return}
   if(k==="forgot"){const e2=$("ln_e");e2.className="lnM i";e2.innerHTML='Auf diesem Gerät ist ein Konto mit einer anderen E-Mail gespeichert. Du kannst ein neues Konto anlegen. Deine Kunden und Belege bleiben erhalten.<button type="button" data-ln="reg">Neues Konto anlegen</button>';return}
   if(k==="reset"){try{localStorage.removeItem(LNK)}catch(x){}lnSwitch("reg");return}},true);
 function R_acct(){const a=lnAcc();if(!a)return'<h1 class="lt">Konto</h1><div class="empty">Kein Konto auf diesem Gerät.</div><div class="bs"><button class="btn" data-a="lnreg">Konto erstellen</button></div>';
-  return'<div class="prof"><span class="av">'+esc(ini(a.name))+'</span><h1 class="lt">'+esc(a.name)+'</h1><p class="sub">'+esc(a.mail)+'</p></div><div class="grp" style="margin-top:18px"><div class="cell"><div class="cm"><div class="t2" style="margin:0">Angelegt am</div><div class="t1">'+de(a.since)+'</div></div></div><div class="cell"><div class="cm"><div class="t2" style="margin:0">Gespeichert</div><div class="t1">Nur auf diesem Gerät</div></div></div></div>'+
+  return'<div class="prof"><span class="av">'+esc(ini(a.name))+'</span><h1 class="lt">'+esc(a.name)+'</h1><p class="sub">'+esc(a.mail)+'</p></div><div class="grp" style="margin-top:18px"><div class="cell"><div class="cm"><div class="t2" style="margin:0">Angelegt am</div><div class="t1">'+de(a.since)+'</div></div></div><div class="cell"><div class="cm"><div class="t2" style="margin:0">Branche</div><div class="t1">'+(BR[S.branche]?BR[S.branche].l:"Noch nicht gewählt")+'</div></div></div><div class="cell"><div class="cm"><div class="t2" style="margin:0">Gespeichert</div><div class="t1">Nur auf diesem Gerät</div></div></div></div>'+
   '<div class="bs"><button class="btn s" data-a="lnout">Abmelden</button><button class="btn d" data-a="lndel">Konto von diesem Gerät löschen</button></div><p class="ft">Beim Löschen des Kontos bleiben Kunden, Belege und Einstellungen erhalten.</p>'}
 
 (async()=>{
