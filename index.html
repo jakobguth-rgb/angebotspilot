@@ -353,6 +353,10 @@ body.locked{overflow:hidden}
 .lktx h2{margin:0;font-size:24px;font-weight:650;letter-spacing:-.02em}
 .lktx p{margin:6px auto 0;color:var(--mut);font-size:15px;max-width:290px}
 .lktx p.e{color:var(--bad)}
+.lkbio{margin-top:22px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--key);color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:11px 18px;cursor:pointer;animation:lkUp .55s cubic-bezier(.2,.8,.2,1) calc(var(--d) + .2s) both}
+.lkbio[hidden]{display:none}
+.lkbio:active{background:var(--keyp);transform:scale(.97)}
+.lk.out .lkbio{opacity:0;transition:opacity .25s}
 .lktx.lsw{animation:lkSw .42s cubic-bezier(.2,.8,.2,1) both}
 @keyframes lkSw{from{opacity:0;transform:translateX(40px)}}
 @keyframes lkUp{from{opacity:0;transform:translateY(16px)}}
@@ -1150,7 +1154,7 @@ document.addEventListener("click",e=>{
   case"swpdup":{d=curDoc();const i=+b.dataset.i;d.pos.splice(i+1,0,Object.assign({},d.pos[i],{id:uid()}));save();render();break}
   case"swpdel":{snap();d=curDoc();d.pos.splice(+b.dataset.i,1);save();render();toast("Gelöscht",1);break}
   case"tpl":{const t=$("txt");t.value=(t.value.trim()?t.value.trim()+" ":"")+b.dataset.t;V.text=t.value;t.focus();break}
-  case"mic":if(!D)return;if(V.rec){D.stop().catch(()=>{});return}V.base=$("txt").value.trim()?$("txt").value.trim()+" ":"";D.start().catch(er=>{if(er&&er.code==="not_granted"){D=null;render()}});break;
+  case"mic":if(!D)return;if(V.rec){D.stop().catch(()=>{});return}V.base=$("txt").value.trim()?$("txt").value.trim()+" ":"";D.start().catch(er=>{if(er&&er.code==="not_granted"){D=null;render();toast("Kein Zugriff aufs Mikrofon. Nutze das Mikrofon der Tastatur.")}else toast("Diktat konnte nicht starten. Versuch es noch einmal.")});break;
   case"rmph":V.photos.splice(+b.dataset.i,1);V.text=$("txt").value;render();break;
   case"mk":make(false);break;
   case"mkempty":make(true);break;
@@ -1213,10 +1217,12 @@ document.addEventListener("click",e=>{
   case"ppub":publishProf();break;
   case"punpub":confirmSheet("Dein Profil aus dem Portal entfernen? Kunden finden dich dann nicht mehr.","Entfernen",async()=>{try{await PDB.doc("profiles/"+UID).delete();S.portal.pub=false;S.portal.pubJ="";save();render();toast("Aus dem Portal entfernt")}catch(e){toast("Entfernen fehlgeschlagen")}});break;
   case"openportal":openPortal();break;
-  case"lnout":lnOpen();break;
+  case"lnout":lnSet(0);lnOpen();break;
   case"lnreg":if(lnOpen())lnSwitch("reg");break;
   case"lndel":if(confirm("Konto von diesem Gerät löschen? Kunden und Belege bleiben erhalten.")){try{localStorage.removeItem(LNK)}catch(e){}lnOpen()}break;
-  case"lkset":lkOpen("set1",{cancel:true,after:()=>{render();toast("Code-Sperre ist an")}});break;
+  case"lkset":lkOpen("set1",{cancel:true,after:()=>{render();if(BIOOK)toast("Code-Sperre ist an",0,{l:bioName()+" nutzen",f:bioSetup});else toast("Code-Sperre ist an")}});break;
+  case"bioon":bioSetup();break;
+  case"biooff":bioOff();break;
   case"lkchg":lkOpen("verify",{cancel:true,after:()=>{LKS.cancel=true;LKS.after=()=>{render();toast("Code geändert")};lkSwitch("set1")}});break;
   case"lkoff":lkOpen("verify",{cancel:true,after:()=>{const L=lkLoad()||{};lkStore({skip:true,t:L.t});lkOk();setTimeout(()=>{render();toast("Code-Sperre ist aus")},400)}});break;
   case"br":{const v=b.dataset.v;if(!BR[v]||S.branche===v)break;snap();setBr(v);save();render();toast("Branche: "+BR[v].l,1,{l:"Preisliste ergänzen",f:()=>{const n=addBrPrices();save();render();toast(n?n+" Einträge zur Preisliste hinzugefügt":"Preisliste ist schon vollständig")}});break}
@@ -1258,6 +1264,31 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&SHEET)closeSheet()}
 
 setTimeout(()=>{const x=$("spl");if(x)x.remove()},1800);
 
+/* ---------- Face ID / Fingerabdruck (WebAuthn, nur auf diesem Gerät) ---------- */
+P.face='<path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2M9 9v1.5M15 9v1.5M12.2 9v4.2h-1M9.2 16.2c1.6 1.2 4 1.2 5.6 0"/>';
+P.fp='<path d="M12 11.5v2.5c0 2-.6 3.8-1.6 5.3M8.6 9.2A4 4 0 0 1 16 11.5v2c0 1.8-.3 3.4-.9 4.8M7.8 12.3c0 1.9-.4 3.4-1.2 4.6M5.3 9.3A7 7 0 0 1 18.8 10M19 13.5c0 1.6-.2 3-.6 4.3"/>';
+let BIOOK=false,BIOBUSY=false;
+const b64u=a=>btoa(String.fromCharCode.apply(null,new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const ub64=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+function bioName(){const u=navigator.userAgent||"";if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return"Face ID";if(/Macintosh/.test(u))return"Touch ID";return"Fingerabdruck"}
+function bioIc(){return bioName()==="Face ID"?"face":"fp"}
+function bioOn(){const L=lkLoad();return!!(BIOOK&&L&&L.h&&L.bio)}
+(async()=>{try{BIOOK=window.top===window&&!!window.PublicKeyCredential&&!!navigator.credentials&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){BIOOK=false}
+  if(BIOOK){if(V.n==="sec")render();const el=$("lk");if(el&&LKS.m==="enter"&&bioOn()&&!el.querySelector(".lkbio")){el.querySelector(".lkc").insertAdjacentHTML("beforeend",lkBioBtn());setTimeout(()=>bioTry(true),$("spl")?1500:300)}}})();
+function lkBioBtn(){return'<button class="lkbio" data-lk="bio">'+I(bioIc(),22)+'Mit '+bioName()+' entsperren</button>'}
+async function bioSetup(){const a=lnAcc()||{};
+  try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"AngebotsPilot"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:a.mail||"AngebotsPilot",displayName:a.name||"AngebotsPilot"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},attestation:"none",timeout:60000}});
+    const L=lkLoad()||{};if(!L.h)return;L.bio=b64u(c.rawId);lkStore(L);render();toast(bioName()+" ist an")}
+  catch(e){if(e&&(e.name==="NotAllowedError"||e.name==="AbortError"))return;toast(bioName()+" konnte nicht eingerichtet werden")}}
+function bioOff(){const L=lkLoad()||{};delete L.bio;lkStore(L);render();toast(bioName()+" ist aus")}
+async function bioTry(auto){const L=lkLoad()||{};if(!L.bio||BIOBUSY||LKS.busy||LKS.m!=="enter"||!$("lk"))return;BIOBUSY=true;
+  try{const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:ub64(L.bio),transports:["internal"]}],userVerification:"required",timeout:60000}});
+    const fl=r&&r.response&&r.response.authenticatorData?new Uint8Array(r.response.authenticatorData)[32]:0;
+    if(!(fl&4))throw new Error("uv");
+    if(!$("lk")||LKS.m!=="enter"||LKS.busy)return;LKS.busy=true;LKS.fails=0;LKS.until=0;LKS.buf="0000";lkDots();lkOk()}
+  catch(e){if(!auto&&$("lk")&&!LKS.busy)lkMsg(bioName()+" hat nicht geklappt. Gib deinen Code ein.",1)}
+  finally{BIOBUSY=false}}
+
 /* ---------- Code-Sperre ---------- */
 const LKK="ap-lock";const LKS={m:"",buf:"",first:"",after:null,cancel:false,fails:0,until:0,busy:false};let HID=0;
 function lkLoad(){try{const x=JSON.parse(localStorage.getItem(LKK)||"{}");return x&&typeof x==="object"?x:{}}catch(e){return null}}
@@ -1267,11 +1298,11 @@ async function lkHash(c,salt){const t=salt+":"+c;try{const b=await crypto.subtle
 const LKT={set1:["Code festlegen","Wähle vier Ziffern. Damit öffnest du die App ab jetzt."],set2:["Code bestätigen","Gib die vier Ziffern noch einmal ein."],enter:["Code eingeben","Willkommen zurück."],verify:["Aktuellen Code eingeben","Zur Bestätigung."]};
 function lkLeft(){const m=LKS.m;if(LKS.cancel)return["x","Abbrechen"];if(m==="set1")return["skip","Später"];if(m==="set2")return["back1","Zurück"];if(m==="enter")return["forgot","Vergessen?"];return["x","Abbrechen"]}
 function lkHtml(){const t=LKT[LKS.m],l=lkLeft(),k=(n,i)=>'<button class="kk" data-lk="'+n+'" style="--i:'+i+'">'+n+'</button>';
-  return'<div class="lkc"><div class="lklogo">'+LOGO.replace(/lg([bw])/g,"lk$1")+'</div><div class="lktx" id="lktx"><h2>'+t[0]+'</h2><p id="lks">'+t[1]+'</p></div><div class="dw"><div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="lkl" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="shk" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><rect x="5" y="11" width="14" height="10" rx="2.5"/><circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" style="fill:var(--ok)"/></svg></div></div></div>'+
+  return'<div class="lkc"><div class="lklogo">'+LOGO.replace(/lg([bw])/g,"lk$1")+'</div><div class="lktx" id="lktx"><h2>'+t[0]+'</h2><p id="lks">'+t[1]+'</p></div><div class="dw"><div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="lkl" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="shk" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><rect x="5" y="11" width="14" height="10" rx="2.5"/><circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" style="fill:var(--ok)"/></svg></div></div>'+(LKS.m==="enter"&&bioOn()?lkBioBtn():"")+'</div>'+
   '<div class="pad">'+[1,2,3,4,5,6,7,8,9].map((n,i)=>k(n,i)).join("")+'<button class="kk t" data-lk="'+l[0]+'" style="--i:9">'+l[1]+'</button>'+k(0,10)+'<button class="kk t" data-lk="del" style="--i:11" aria-label="Löschen">'+I("back",26)+'</button></div>'}
 function lkOpen(m,o){o=o||{};Object.assign(LKS,{m,buf:"",first:"",after:o.after||null,cancel:!!o.cancel,busy:false});let el=$("lk");if(!el){el=document.createElement("div");el.id="lk";el.setAttribute("role","dialog");el.setAttribute("aria-label","Code-Sperre");document.body.appendChild(el)}
-  el.className="lk"+(o.delay&&$("spl")?" dl":"");el.innerHTML=lkHtml();document.body.classList.add("locked")}
-function lkSwitch(m){LKS.m=m;LKS.buf="";const el=$("lk");if(!el)return;const t=LKT[m],tx=$("lktx");tx.innerHTML='<h2>'+t[0]+'</h2><p id="lks">'+t[1]+'</p>';tx.classList.remove("lsw");void tx.offsetWidth;tx.classList.add("lsw");const l=lkLeft(),b=el.querySelector(".kk.t");b.dataset.lk=l[0];b.textContent=l[1];lkDots()}
+  el.className="lk"+(o.delay&&$("spl")?" dl":"");el.innerHTML=lkHtml();document.body.classList.add("locked");if(m==="enter"&&bioOn())setTimeout(()=>bioTry(true),o.delay&&$("spl")?1500:300)}
+function lkSwitch(m){LKS.m=m;LKS.buf="";const el=$("lk");if(!el)return;const t=LKT[m],tx=$("lktx");tx.innerHTML='<h2>'+t[0]+'</h2><p id="lks">'+t[1]+'</p>';tx.classList.remove("lsw");void tx.offsetWidth;tx.classList.add("lsw");const l=lkLeft(),b=el.querySelector(".kk.t");b.dataset.lk=l[0];b.textContent=l[1];const bb=el.querySelector(".lkbio");if(bb)bb.hidden=m!=="enter"||!bioOn();lkDots()}
 function lkMsg(t,e){const p=$("lks");if(p){p.textContent=t;p.classList.toggle("e",!!e)}}
 function lkDots(){const d=$("dots");if(!d)return;Array.from(d.children).forEach((x,i)=>x.classList.toggle("on",i<LKS.buf.length))}
 function lkErr(t){const d=$("dots");try{navigator.vibrate&&navigator.vibrate([40,30,40,30,40])}catch(e){}d.classList.remove("err");void d.offsetWidth;d.classList.add("err");lkMsg(t,1);setTimeout(()=>{LKS.buf="";d.classList.remove("err");lkDots();LKS.busy=false},680)}
@@ -1280,11 +1311,11 @@ function lkOk(){const d=$("dots"),el=$("lk");try{navigator.vibrate&&navigator.vi
 async function lkCheck(){const b=LKS.buf,m=LKS.m;LKS.busy=true;
   if(m==="set1"){LKS.first=b;setTimeout(()=>{LKS.busy=false;lkSwitch("set2")},220);return}
   if(m==="set2"){if(b!==LKS.first){LKS.first="";lkErr("Die Codes stimmen nicht überein.");setTimeout(()=>lkSwitch("set1"),600);return}
-    const L=lkLoad()||{},salt=uid()+uid(),h=await lkHash(b,salt);lkStore({h,s:salt,t:L.t==null?1:L.t});const f=LKS.after;lkOk();if(f)setTimeout(f,400);return}
+    const L=lkLoad()||{},salt=uid()+uid(),h=await lkHash(b,salt);const nl={h,s:salt,t:L.t==null?1:L.t};if(L.h&&L.bio)nl.bio=L.bio;lkStore(nl);const f=LKS.after;lkOk();if(f)setTimeout(f,400);return}
   const L=lkLoad()||{};if(!L.h){lkClose(true);return}const h=await lkHash(b,L.s||"");
   if(h===L.h){LKS.fails=0;if(m==="verify"&&LKS.after){const f=LKS.after;LKS.after=null;LKS.busy=false;f();return}lkOk();return}
   LKS.fails++;if(LKS.fails>=5){LKS.until=Date.now()+30000;lkErr("Zu viele Versuche.");const tick=()=>{const r=Math.ceil((LKS.until-Date.now())/1000);if(!$("lk"))return;if(r>0){lkMsg("Zu viele Versuche. Noch "+r+" s warten.",1);setTimeout(tick,1000)}else{LKS.fails=0;lkMsg(LKT[LKS.m][1])}};setTimeout(tick,600)}else lkErr("Falscher Code. Noch "+(5-LKS.fails)+" Versuch"+(5-LKS.fails>1?"e":"")+".")}
-function lkKey(k){if(LKS.busy)return;if(Date.now()<LKS.until)return;
+function lkKey(k){if(k==="bio"){bioTry(false);return}if(LKS.busy)return;if(Date.now()<LKS.until)return;
   if(/^\d$/.test(k)){if(LKS.buf.length>=4)return;LKS.buf+=k;lkDots();if(LKS.buf.length===4){LKS.busy=true;setTimeout(lkCheck,160)}return}
   if(k==="del"){LKS.buf=LKS.buf.slice(0,-1);lkDots();return}
   if(k==="skip"){const L=lkLoad()||{};L.skip=true;lkStore(L);lkClose(true);return}
@@ -1300,6 +1331,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){HID=Date.n
 function R_sec(){const L=lkLoad()||{},on=!!L.h,t=L.t==null?1:+L.t;
   return'<h1 class="lt">Code-Sperre</h1><p class="sub">Schützt die App auf diesem Gerät mit einem vierstelligen Code.</p>'+
   (on?'<div class="grp ix" style="margin-top:16px"><button class="cell" data-a="lkchg"><span class="ico">'+I("lock",18)+'</span><span class="cm">Code ändern</span><span class="chev">'+I("chev",16)+'</span></button><button class="cell" data-a="lkoff"><span class="ico" style="color:var(--bad)">'+I("x",18)+'</span><span class="cm dest">Code-Sperre ausschalten</span></button></div>'+
+  (BIOOK?'<div class="grp ix" style="margin-top:16px"><button class="cell" data-a="'+(L.bio?"biooff":"bioon")+'"><span class="ico">'+I(bioIc(),18)+'</span><span class="cm">'+(L.bio?bioName()+" ausschalten":"Mit "+bioName()+" entsperren")+'</span>'+(L.bio?'<span class="t2" style="margin:0">An</span>':'<span class="chev">'+I("chev",16)+'</span>')+'</button></div><p class="ft">Statt den Code einzutippen, entsperrst du die App mit '+bioName()+'. Der Code bleibt als Ersatz.</p>':'')+
   '<div class="sh">Automatisch sperren</div><div class="seg" style="margin-top:0" role="group" aria-label="Automatisch sperren">'+[[0,"Sofort"],[1,"Nach 1 Min."],[5,"Nach 5 Min."]].map(o=>'<button data-a="lkt" data-v="'+o[0]+'" aria-pressed="'+(t===o[0])+'">'+o[1]+'</button>').join("")+'</div><p class="ft">Wenn die App so lange im Hintergrund war, fragt sie beim Zurückkehren wieder nach dem Code.</p>'
   :'<div class="bs"><button class="btn" data-a="lkset">'+I("lock",20)+'Code festlegen</button></div>')+
   '<p class="ft">Der Code sperrt die Bedienung der App. Die Daten selbst werden dadurch nicht verschlüsselt.</p>'}
@@ -1310,6 +1342,8 @@ P.user='<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6.2 7.5-6.2s
 P.eye='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>';
 P.eyeo='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>';
 function lnAcc(){try{const x=JSON.parse(localStorage.getItem(LNK)||"null");return x&&typeof x==="object"&&x.mail?x:null}catch(e){return null}}
+function lnIn(){const a=lnAcc();return!!(a&&a.on)}
+function lnSet(on){const a=lnAcc();if(!a)return;a.on=on?1:0;try{localStorage.setItem(LNK,JSON.stringify(a))}catch(e){}}
 function lnOk(){try{localStorage.setItem("ap-t","1");localStorage.removeItem("ap-t");return true}catch(e){return false}}
 const LNARROW='<svg viewBox="22 16 56 68" aria-hidden="true"><defs><linearGradient id="lnw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfcfd4"/></linearGradient></defs><path d="M50 19 L75.5 79.5 Q76.5 82 74 80.8 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z" fill="url(#lnw)" stroke="url(#lnw)" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 19 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z" fill="#000" opacity=".12"/></svg>';
 function lnText(){const a=lnAcc();if(LNM==="reg")return a?["Neues Konto","Das bisherige Konto auf diesem Gerät wird dabei ersetzt."]:["Willkommen","Erstelle dein Konto, um loszulegen"];
@@ -1333,11 +1367,11 @@ async function lnSubmit(){if(LNBUSY)return;const reg=LNM==="reg",m=($("ln_m").va
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return lnErr("Bitte gib eine gültige E-Mail-Adresse ein.",["ln_m"]);
   if(reg&&!BR[LNBR])return lnErr("Bitte wähle deine Branche.",["ln_br"]);
   LNBUSY=true;
-  if(reg){const first=!lnAcc();try{localStorage.setItem(LNK,JSON.stringify({name:n.slice(0,80),mail:m.slice(0,120),since:today(),br:LNBR}))}catch(e){LNBUSY=false;return lnErr("Das Konto konnte auf diesem Gerät nicht gespeichert werden.")}
+  if(reg){const first=!lnAcc();try{localStorage.setItem(LNK,JSON.stringify({name:n.slice(0,80),mail:m.slice(0,120),since:today(),br:LNBR,on:1}))}catch(e){LNBUSY=false;return lnErr("Das Konto konnte auf diesem Gerät nicht gespeichert werden.")}
     if(S.branche!==LNBR){if(first&&S.demo){const pp=S.portal;seed(LNBR);S.portal=pp;setBr(LNBR)}else{setBr(LNBR);if(!S.prices.length)addBrPrices()}save()}
     lnDone();return}
   const a=lnAcc();if(!a){LNBUSY=false;return lnSwitch("reg")}
-  if(a.mail===m){lnDone();return}LNBUSY=false;lnErr("Zu dieser E-Mail gibt es auf diesem Gerät kein Konto.",["ln_m"])}
+  if(a.mail===m){lnSet(1);lnDone();return}LNBUSY=false;lnErr("Zu dieser E-Mail gibt es auf diesem Gerät kein Konto.",["ln_m"])}
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="ln_f"){e.preventDefault();lnSubmit()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ln]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.ln;
   if(k==="eye"){const i=b.parentNode.querySelector("input"),sh=i.type==="password";i.type=sh?"text":"password";b.innerHTML=I(sh?"eyeo":"eye",24);b.setAttribute("aria-label",sh?"Passwort verbergen":"Passwort anzeigen");return}
@@ -1347,7 +1381,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-ln]");if(!
   if(k==="reset"){try{localStorage.removeItem(LNK)}catch(x){}lnSwitch("reg");return}},true);
 function R_acct(){const a=lnAcc();if(!a)return'<h1 class="lt">Konto</h1><div class="empty">Kein Konto auf diesem Gerät.</div><div class="bs"><button class="btn" data-a="lnreg">Konto erstellen</button></div>';
   return'<div class="prof"><span class="av">'+esc(ini(a.name))+'</span><h1 class="lt">'+esc(a.name)+'</h1><p class="sub">'+esc(a.mail)+'</p></div><div class="grp" style="margin-top:18px"><div class="cell"><div class="cm"><div class="t2" style="margin:0">Angelegt am</div><div class="t1">'+de(a.since)+'</div></div></div><div class="cell"><div class="cm"><div class="t2" style="margin:0">Branche</div><div class="t1">'+(BR[S.branche]?BR[S.branche].l:"Noch nicht gewählt")+'</div></div></div><div class="cell"><div class="cm"><div class="t2" style="margin:0">Gespeichert</div><div class="t1">Nur auf diesem Gerät</div></div></div></div>'+
-  '<div class="bs"><button class="btn s" data-a="lnout">Abmelden</button><button class="btn d" data-a="lndel">Konto von diesem Gerät löschen</button></div><p class="ft">Beim Löschen des Kontos bleiben Kunden, Belege und Einstellungen erhalten.</p>'}
+  '<div class="bs"><button class="btn s" data-a="lnout">Abmelden</button><button class="btn d" data-a="lndel">Konto von diesem Gerät löschen</button></div><p class="ft">Du bleibst auf diesem Gerät angemeldet, bis du dich abmeldest. Beim Löschen des Kontos bleiben Kunden, Belege und Einstellungen erhalten.</p>'}
 
 (async()=>{
 S=norm((await loadAll())||seed());store();if(all().length)askPersist();else try{navigator.storage.persisted().then(p=>{PERS=p}).catch(()=>{})}catch(e){}
@@ -1358,19 +1392,33 @@ if(SA){PERR="nodb";DL={save:async o=>{const ty=/\.pdf$/i.test(o.filename)?"appli
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await share();return{status:"saved"}}catch(e){if(e&&e.name==="AbortError"){const er=new Error("declined");er.code="declined";throw er}
     setTimeout(()=>toast(o.filename+" ist fertig",0,{l:"Teilen",f:()=>share().catch(()=>{})}),50);const er=new Error("pending");er.code="declined";throw er}}
   anchor();return{status:"saved"}}}}
+D=webDict();wireD();
 render();
-if(V.mode==="app"){const L=lkLoad();LNPEND=!!L&&lnOk();if(L&&L.h)lkOpen("enter",{delay:1});else if(L&&!L.skip)lkOpen("set1",{delay:1});else if(LNPEND){LNPEND=false;lnOpen({delay:true})}}
+if(V.mode==="app"){const L=lkLoad();LNPEND=!!L&&lnOk()&&!lnIn();if(L&&L.h)lkOpen("enter",{delay:1});else if(L&&!L.skip)lkOpen("set1",{delay:1,after:()=>{if(BIOOK&&!$("lnx"))toast("Code gespeichert",0,{l:bioName()+" nutzen",f:bioSetup})}});else if(LNPEND){LNPEND=false;lnOpen({delay:true})}}
 (async()=>{try{if(!(window.claude&&claude.use))return;
   initDb();
   claude.use("downloads").then(x=>{DL=x;if(V.n==="doc"||V.n==="data")render()}).catch(()=>{});
   SM=await claude.use("sample");if(SM&&SM.limits){try{IMG=!!(await SM.limits()).images}catch(e){}}
-  D=await claude.use("dictation");
-  if(D){D.onPartial(x=>{const t=$("txt");if(t){t.value=V.base+x.text;V.text=t.value}});
-    D.onFinal(x=>{V.base+=x.text+" ";const t=$("txt");if(t){t.value=V.base.trim();V.text=t.value}});
-    D.onState(s=>{V.rec=s.state==="listening";if(V.n==="new"){const m=$("mic");if(m){m.classList.toggle("on",V.rec);m.querySelector(".o").innerHTML=I(V.rec?"stop":"mic",26);m.querySelector("b").textContent=V.rec?"Aufnahme läuft":"Sprachaufnahme starten";m.querySelector("small").textContent=V.rec?"Tippen zum Beenden":"Einfach sprechen, der Text erscheint unten"}}})}
+  const cd=await claude.use("dictation");
+  if(cd){if(D&&V.rec)try{D.stop()}catch(e){}D=cd;wireD()}
   if(V.n==="new")render();
 }catch(e){}})();
 })();
+function wireD(){if(!D)return;{D.onPartial(x=>{const t=$("txt");if(t){t.value=V.base+x.text;V.text=t.value}});
+    D.onFinal(x=>{V.base+=x.text+" ";const t=$("txt");if(t){t.value=V.base.trim();V.text=t.value}});
+    D.onState(s=>{V.rec=s.state==="listening";if(V.n==="new"){const m=$("mic");if(m){m.classList.toggle("on",V.rec);m.querySelector(".o").innerHTML=I(V.rec?"stop":"mic",26);m.querySelector("b").textContent=V.rec?"Aufnahme läuft":"Sprachaufnahme starten";m.querySelector("small").textContent=V.rec?"Tippen zum Beenden":"Einfach sprechen, der Text erscheint unten"}}})}}
+function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  let r=null,want=false,live=false,done=0,quiet=0,Pa=()=>{},Fi=()=>{},St=()=>{};
+  const st=x=>{if(live===(x==="listening"))return;live=x==="listening";St({state:x})};
+  function run(res,rej){let started=false,heard=false;done=0;r=new SR();r.lang="de-DE";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+    r.onstart=()=>{started=true;st("listening");if(res){res();res=null}};
+    r.onresult=e=>{heard=true;quiet=0;let it="";for(let i=done;i<e.results.length;i++){const x=e.results[i],t=((x[0]&&x[0].transcript)||"").trim();if(x.isFinal&&i===done){done++;if(t)Fi({text:t})}else if(t)it+=(it?" ":"")+t}if(it)Pa({text:it})};
+    r.onerror=e=>{const c=e&&e.error;if(c==="no-speech"||c==="aborted")return;want=false;if(!started&&rej){const er=new Error(c||"error");er.code=c==="not-allowed"||c==="service-not-allowed"||c==="audio-capture"?"not_granted":c;rej(er);rej=null}};
+    r.onend=()=>{if(!heard)quiet++;if(want&&started&&quiet<2){try{run();return}catch(x){}}want=false;r=null;st("idle")};
+    r.start()}
+  return{onPartial:f=>{Pa=f},onFinal:f=>{Fi=f},onState:f=>{St=f},
+    start:()=>{if(live)return Promise.resolve();want=true;quiet=0;return new Promise((res,rej)=>{try{run(res,rej)}catch(e){want=false;rej(e)}})},
+    stop:()=>{want=false;try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
