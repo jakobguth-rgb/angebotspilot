@@ -401,22 +401,41 @@ body.reveal main,body.reveal .tabs,body.reveal .nav{animation:rvl .65s cubic-bez
 /* Anmeldung */
 .lnx{position:fixed;inset:0;z-index:89;background:var(--lkbg);overflow-y:auto;overscroll-behavior:contain;display:grid;place-items:center;padding:calc(34px + env(safe-area-inset-top,0px)) 22px calc(26px + env(safe-area-inset-bottom,0px));--d:0s;color:var(--ink)}
 .lnx.dl{--d:1.05s}
-.lnI{width:100%;max-width:400px;text-align:center}
-.lnA{display:inline-block;margin-bottom:20px;animation:lnDrop .85s cubic-bezier(.2,.9,.25,1.12) var(--d) both}
+.lnI{position:relative;z-index:1;width:100%;max-width:400px;text-align:center}
+.lnBg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.lnBg:before{content:"";position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transparent) 1px,transparent 1.3px);background-size:22px 22px;-webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 30%,var(--ink),transparent 75%);mask-image:radial-gradient(ellipse 70% 55% at 50% 30%,var(--ink),transparent 75%);opacity:.7;animation:lnFade 1.6s var(--ease) var(--d) both}
+.lnBg i{position:absolute;border-radius:50%;filter:blur(50px);opacity:1;animation:lnOrb 1.6s var(--ease) var(--d) both,lnDrift 16s ease-in-out calc(var(--d) + 1s) infinite alternate}
+.lnBg i:nth-child(1){width:70vmax;height:70vmax;left:-30vmax;top:-34vmax;background:radial-gradient(circle,color-mix(in srgb,var(--ok) 26%,transparent),transparent 62%)}
+.lnBg i:nth-child(2){width:60vmax;height:60vmax;right:-30vmax;bottom:-28vmax;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 13%,transparent),transparent 62%);animation-duration:1.6s,20s;animation-direction:normal,alternate-reverse}
+.lnBg i:nth-child(3){width:38vmax;height:38vmax;right:-8vmax;top:8vh;background:radial-gradient(circle,color-mix(in srgb,var(--ok) 14%,transparent),transparent 65%);animation-duration:1.6s,24s}
+@keyframes lnOrb{from{opacity:0;transform:scale(.6)}}
+@keyframes lnFade{from{opacity:0}}
+@keyframes lnDrift{0%{translate:0 0}50%{translate:6vmax 4vmax}100%{translate:-4vmax 7vmax}}
+@keyframes lnIn{from{opacity:0;transform:translateY(18px);filter:blur(8px)}}
+@keyframes lnRing{0%{opacity:0;transform:scale(.6)}35%{opacity:1}100%{opacity:0;transform:scale(1.9)}}
+@keyframes lnShine{0%,62%{transform:translateX(-110%)}88%,100%{transform:translateX(110%)}}
+@keyframes lnFloat{50%{transform:translateY(-6px)}}
+.lnA{position:relative;display:inline-block;margin-bottom:22px;animation:lnDrop .85s cubic-bezier(.2,.9,.25,1.12) var(--d) both}
+.lnA svg{animation:lnFloat 5s ease-in-out calc(var(--d) + 1.2s) infinite}
+.lnA:before,.lnA:after{content:"";position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line),0 0 40px var(--glow);opacity:0;animation:lnRing 3.6s var(--ease) calc(var(--d) + .7s) infinite;pointer-events:none}
+.lnA:after{animation-delay:calc(var(--d) + 2.5s)}
 .lnA svg{width:92px;height:auto;display:block;overflow:visible;filter:drop-shadow(0 14px 34px var(--glow))}
 :root[data-theme=light] .lnA svg{filter:invert(1) drop-shadow(0 14px 30px rgba(255,255,255,.4))}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .lnA svg{filter:invert(1) drop-shadow(0 14px 30px rgba(255,255,255,.4))}}
 @keyframes lnDrop{0%{opacity:0;transform:translateY(-120px) scale(.55)}60%{opacity:1}}
 .lnH{margin:0;font-size:clamp(30px,8.6vw,36px);font-weight:700;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
 .lnP{margin:10px 0 28px;color:var(--mut);font-size:17px}
-.lnC{background:var(--s1);border-radius:28px;padding:24px 20px 12px;display:grid;gap:14px;text-align:left;box-shadow:var(--card-sh),inset 0 0 0 .5px var(--line)}
+.lnC{background:color-mix(in srgb,var(--s1) 84%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);border-radius:28px;padding:24px 20px 12px;display:grid;gap:14px;text-align:left;box-shadow:var(--card-sh),inset 0 0 0 .5px var(--line)}
 .lnF{display:flex;align-items:center;gap:13px;height:60px;padding:0 16px;border-radius:16px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line);color:var(--mut);transition:box-shadow .2s,background .2s}
-.lnF:focus-within{background:var(--s1);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lnF:focus-within{background:var(--s1);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink),0 0 0 5px var(--glow)}
+.lnF svg{transition:transform .25s var(--ease)}.lnF:focus-within svg{transform:scale(1.08)}
 .lnF.bad{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .lnF input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:18px;outline:0;padding:0}
 .lnF input::placeholder{color:var(--mut2)}
 .lnE{background:none;border:0;color:var(--mut);padding:8px;margin-right:-8px;cursor:pointer;display:grid;place-items:center}
-.lnB{height:60px;border-radius:999px;border:0;background:var(--acc);color:var(--acc-ink);font-size:19px;font-weight:600;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:transform .15s,opacity .15s}
+.lnB{height:60px;border-radius:999px;border:0;background:var(--acc);color:var(--acc-ink);font-size:19px;font-weight:600;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s,opacity .15s,background .35s var(--ease),color .35s}
+.lnB:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,color-mix(in srgb,var(--acc-ink) 24%,transparent) 50%,transparent 70%);transform:translateX(-110%);animation:lnShine 5s ease-in-out calc(var(--d) + 1.6s) infinite;pointer-events:none}
+.lnB.ok{background:var(--ok);color:var(--acc-ink)}.lnB.ok:after,.lnB.busy:after{display:none}
 .lnB:active{transform:scale(.98);opacity:.88}
 
 .lnB svg{animation:lnPop .35s cubic-bezier(.3,.7,.2,1.6)}
@@ -438,13 +457,18 @@ body.reveal main,body.reveal .tabs,body.reveal .nav{animation:rvl .65s cubic-bez
 .lnM button{display:block;margin:10px auto 2px;background:none;border:0;color:var(--ink);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .lnS{margin-top:24px;color:var(--mut);display:grid;gap:2px;justify-items:center;font-size:16px}
 .lnS button{background:none;border:0;color:var(--ink);font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:5px;padding:6px 10px;cursor:pointer}
-.lnH,.lnP,.lnC,.lnS{animation:lkUp .6s cubic-bezier(.2,.8,.2,1) both}
-.lnH{animation-delay:calc(var(--d) + .3s)}.lnP{animation-delay:calc(var(--d) + .38s)}.lnC{animation-delay:calc(var(--d) + .46s)}.lnS{animation-delay:calc(var(--d) + .56s)}
+.lnH,.lnP,.lnC,.lnS,.lnT{animation:lnIn .7s cubic-bezier(.2,.8,.2,1) both}
+.lnH{animation-delay:calc(var(--d) + .3s)}.lnP{animation-delay:calc(var(--d) + .4s)}.lnC{animation-delay:calc(var(--d) + .48s)}.lnS{animation-delay:calc(var(--d) + .8s)}.lnT{animation-delay:calc(var(--d) + .9s)}
+.lnC>*{animation:lkUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d) + .55s + var(--k,0)*.07s)}
+.lnC>:nth-child(2){--k:1}.lnC>:nth-child(3){--k:2}.lnC>:nth-child(4){--k:3}.lnC>:nth-child(5){--k:4}.lnC>:nth-child(6){--k:5}
+.lnx.sw .lnC>*{animation-delay:calc(var(--k,0)*.05s)}
+.lnT{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px auto 0;max-width:330px;font-size:13px;line-height:1.4;color:var(--mut2)}.lnT svg{flex:none}
 .lnx .lsw{animation:lkSw .42s cubic-bezier(.2,.8,.2,1) both!important}
 .lnC.err{animation:shk .55s cubic-bezier(.36,.07,.19,.97)!important}
 .lnx.out{animation:lkOut .5s cubic-bezier(.4,0,.2,1) .38s forwards;pointer-events:none}
 .lnx.out .lnA{animation:none;transition:transform .65s cubic-bezier(.55,0,.1,1),opacity .45s .2s;transform:translateY(-75vh) scale(.6);opacity:0}
-.lnx.out .lnH,.lnx.out .lnP,.lnx.out .lnC,.lnx.out .lnS{animation:none!important;transition:opacity .3s,transform .45s;opacity:0;transform:translateY(24px)}
+.lnx.out .lnH,.lnx.out .lnP,.lnx.out .lnC,.lnx.out .lnS,.lnx.out .lnT{animation:none!important;transition:opacity .3s,transform .45s,filter .45s;opacity:0;transform:translateY(24px) scale(.97);filter:blur(6px)}
+.lnx.out .lnBg{transition:opacity .6s .2s;opacity:0}
 @media (max-height:700px){.lnA svg{width:68px}.lnA{margin-bottom:12px}.lnP{margin-bottom:18px}.lnF{height:54px}.lnB{height:54px}}
 
 </style>
@@ -775,8 +799,8 @@ function R_richt(){const l=rpFor(S.branche);return head("Richtpreise")+'<div cla
 catLoad().then(()=>{if(CAT&&typeof V!=="undefined"&&V.n==="price")render()});
 
 /* ---------- Ansichten ---------- */
-const TT={acct:"Konto",sec:"Code-Sperre",home:"Übersicht",list:"Kunden",new:"Neues Angebot",all:"Belege",more:"Mehr",price:"Preisliste",firm:"Firmendaten",calc:"Kalkulation und Steuern",texts:"Texte und Vorlagen",data:"Daten und Sicherung",pedit:"Portal-Profil",pfind:"Handwerker finden"};
-const ROOT={acct:"more",sec:"more",home:"home",list:"list",cust:"list",new:"new",all:"all",doc:"all",more:"more",price:"more",firm:"more",calc:"more",texts:"more",data:"more",pedit:"more"};
+const TT={legal:"Rechtliches",acct:"Konto",sec:"Code-Sperre",home:"Übersicht",list:"Kunden",new:"Neues Angebot",all:"Belege",more:"Mehr",price:"Preisliste",firm:"Firmendaten",calc:"Kalkulation und Steuern",texts:"Texte und Vorlagen",data:"Daten und Sicherung",pedit:"Portal-Profil",pfind:"Handwerker finden"};
+const ROOT={legal:"more",acct:"more",sec:"more",home:"home",list:"list",cust:"list",new:"new",all:"all",doc:"all",more:"more",price:"more",firm:"more",calc:"more",texts:"more",data:"more",pedit:"more"};
 function title(n,p){if(n==="cust"){const c=cust(p.id);return c?c.name:"Kunde"}if(n==="doc"){const x=find(p.id);return x?x.d.nr:"Beleg"}if(n==="pdet"){const x=(PROF||[]).find(y=>y.id===p.id);return x?x.name:"Betrieb"}return TT[n]||""}
 const swr=(cell,acts)=>'<div class="swr"><div class="swa">'+acts.join("")+'</div>'+cell+'</div>';
 const sa=(a,l,c,ic,attr)=>'<button class="sa '+c+'" data-a="'+a+'" '+(attr||"")+'>'+I(ic,20)+l+'</button>';
@@ -882,8 +906,8 @@ function R_more(){const it=(n,ic,t,s,a)=>'<button class="cell" data-a="'+(a||"go
   return'<h1 class="lt">Mehr</h1><div style="height:8px"></div><div class="grp ix">'+it("price","list","Preisliste",S.prices.length+" Leistungen und Materialien")+it("firm","bld","Firmendaten",esc(S.firma.name)+(BR[S.branche]?" · "+BR[S.branche].l:""))+it("calc","pct","Kalkulation und Steuern",eur(S.rate)+" je Stunde · "+(S.klein?"Kleinunternehmer":S.vat+" % MwSt.")+(S.sk?" · "+num(S.sk)+" % Skonto":""))+it("texts","txt","Texte und Vorlagen","Einleitung, Hinweis, E-Mails")+'</div>'+
   (SA?'':'<div class="grp ix">'+it("pedit","globe","Portal-Profil",S.portal.pub?"Sichtbar · "+cap(S.portal).l:"Freie Kapazitäten zeigen, gefunden werden")+it("","search","Portal öffnen","So sehen Kunden das Portal","openportal")+'</div>')+
   '<div class="grp ix">'+it("acct","user","Konto",(lnAcc()?esc(lnAcc().mail):"Nicht angemeldet"))+it("sec","lock","Code-Sperre",lkOn()?"An":"Aus")+it("data","db","Daten und Sicherung",DBST==="cloud"?"In deinem Claude-Konto gespeichert":DBST==="err"?"Cloud-Speicherung gestört, lokal gesichert":DBST==="big"?"Einige Fotos nur lokal gespeichert":SA?"Nur auf diesem Gerät gespeichert":"Nur in diesem Browser gespeichert")+'</div>'+
-  '<div class="sh">Erscheinungsbild</div><div class="seg" style="margin-top:0" role="group" aria-label="Erscheinungsbild">'+[["auto","Automatisch"],["light","Hell"],["dark","Dunkel"]].map(o=>'<button data-a="theme" data-v="'+o[0]+'" aria-pressed="'+(window.apThemeGet&&apThemeGet()===o[0])+'">'+o[1]+'</button>').join("")+'</div><p class="ft">Automatisch folgt der Einstellung deines Geräts.</p>'+
-  '<div class="brand lg">'+LOGO.replace(/lg([bw])/g,"lm$1")+'AngebotsPilot</div><p class="ft" style="text-align:center">'+(SA?"Testversion ohne KI: Angebote werden mit einer einfachen Regel geschätzt. Deine Daten bleiben auf diesem Gerät.":"AngebotsPilot erstellt Angebote mit KI. Prüfe Mengen und Preise immer, bevor ein Beleg rausgeht.")+'</p>'}
+  '<div class="grp ix">'+it("legal","txt","Rechtliches","Impressum, Datenschutz, AGB")+'</div>'+'<div class="sh">Erscheinungsbild</div><div class="seg" style="margin-top:0" role="group" aria-label="Erscheinungsbild">'+[["auto","Automatisch"],["light","Hell"],["dark","Dunkel"]].map(o=>'<button data-a="theme" data-v="'+o[0]+'" aria-pressed="'+(window.apThemeGet&&apThemeGet()===o[0])+'">'+o[1]+'</button>').join("")+'</div><p class="ft">Automatisch folgt der Einstellung deines Geräts.</p>'+
+  (lnIn()?'<div class="bs" style="margin-top:26px"><button class="btn s" data-a="lnout" style="color:var(--bad)">Abmelden</button></div>':'')+'<div class="brand lg">'+LOGO.replace(/lg([bw])/g,"lm$1")+'AngebotsPilot</div><p class="ft" style="text-align:center">'+(SA?"Testversion ohne KI: Angebote werden mit einer einfachen Regel geschätzt. Deine Daten bleiben auf diesem Gerät.":"AngebotsPilot erstellt Angebote mit KI. Prüfe Mengen und Preise immer, bevor ein Beleg rausgeht.")+'</p>'}
 function plist(){const q=(V.pq||"").toLowerCase(),l=S.prices.map((p,i)=>({p,i})).filter(x=>x.p.d.toLowerCase().indexOf(q)>-1);return l.length?'<div class="grp">'+l.map(x=>'<button class="cell" data-a="eprice" data-i="'+x.i+'"><div class="cm"><div class="t1">'+esc(x.p.d)+'</div><div class="t2">je '+esc(x.p.u)+'</div></div><div class="cr">'+eur(x.p.p)+'</div></button>').join("")+'</div>':'<div class="empty">Keine Einträge.</div>'}
 function R_price(){return'<h1 class="lt">Preisliste</h1><p class="sub">Die KI nutzt diese Preise. Abweichungen werden im Angebot markiert.</p>'+
   '<div class="sh">Preisquellen</div><div class="grp ix"><label class="cell" style="cursor:pointer"><span class="ico">'+I("up2",19)+'</span><div class="cm"><div class="t1">Preisliste importieren</div><div class="t2">Datanorm vom Großhändler oder CSV aus Excel</div></div><input type="file" id="pimp" style="position:absolute;width:1px;height:1px;opacity:0"></label>'+
@@ -935,7 +959,7 @@ function ktext(){const p=(PROF||[]).find(x=>x.id===V.p.id),g=i=>($(i)&&$(i).valu
 function klinks(){const p=(PROF||[]).find(x=>x.id===V.p.id);if(!p)return;const t=ktext();if($("k_wa"))$("k_wa").href="https://wa.me/"+p.wa+"?text="+encodeURIComponent(t);if($("k_ml"))$("k_ml").href="mailto:"+encodeURIComponent(p.mail)+"?subject="+encodeURIComponent("Anfrage: "+($("k_t").value.trim().slice(0,50)||"Handwerksauftrag"))+"&body="+encodeURIComponent(t)}
 
 function rb(){if(V.mode==="portal")return'<button class="nb" data-a="leaveportal">Für Betriebe</button>';if(V.n==="list"||V.n==="price")return'<button class="nb" data-a="'+(V.n==="list"?"ncust":"nprice")+'" aria-label="Neu">'+I("plus",24)+'</button>';if(V.n==="cust")return'<button class="nb" data-a="ecust">Bearbeiten</button>';if(V.n==="doc")return'<button class="nb" data-a="acts" aria-label="Weitere Aktionen">'+I("more",24)+'</button>';return""}
-const VIEWS={acct:R_acct,sec:R_sec,home:R_home,list:R_list,cust:R_cust,new:R_new,doc:R_doc,all:R_all,more:R_more,price:R_price,firm:R_firm,calc:R_calc,texts:R_texts,data:R_data,pedit:R_pedit,pfind:R_pfind,pdet:R_pdet};
+const VIEWS={legal:R_legal,acct:R_acct,sec:R_sec,home:R_home,list:R_list,cust:R_cust,new:R_new,doc:R_doc,all:R_all,more:R_more,price:R_price,firm:R_firm,calc:R_calc,texts:R_texts,data:R_data,pedit:R_pedit,pfind:R_pfind,pdet:R_pdet};
 function render(){
   SWO=null;document.body.classList.toggle("portal",V.mode==="portal");
   const h=VIEWS[V.n]();if(h===undefined)return;$("app").innerHTML=h;
@@ -1217,7 +1241,7 @@ document.addEventListener("click",e=>{
   case"ppub":publishProf();break;
   case"punpub":confirmSheet("Dein Profil aus dem Portal entfernen? Kunden finden dich dann nicht mehr.","Entfernen",async()=>{try{await PDB.doc("profiles/"+UID).delete();S.portal.pub=false;S.portal.pubJ="";save();render();toast("Aus dem Portal entfernt")}catch(e){toast("Entfernen fehlgeschlagen")}});break;
   case"openportal":openPortal();break;
-  case"lnout":lnSet(0);lnOpen();break;
+  case"lnout":if(confirm("Abmelden? Beim nächsten Öffnen meldest du dich mit deiner E-Mail wieder an.")){lnSet(0);lnOpen()}break;
   case"lnreg":if(lnOpen())lnSwitch("reg");break;
   case"lndel":if(confirm("Konto von diesem Gerät löschen? Kunden und Belege bleiben erhalten.")){try{localStorage.removeItem(LNK)}catch(e){}lnOpen()}break;
   case"lkset":lkOpen("set1",{cancel:true,after:()=>{render();if(BIOOK)toast("Code-Sperre ist an",0,{l:bioName()+" nutzen",f:bioSetup});else toast("Code-Sperre ist an")}});break;
@@ -1337,12 +1361,12 @@ function R_sec(){const L=lkLoad()||{},on=!!L.h,t=L.t==null?1:+L.t;
   '<p class="ft">Der Code sperrt die Bedienung der App. Die Daten selbst werden dadurch nicht verschlüsselt.</p>'}
 
 /* ---------- Anmeldung (Konto auf diesem Gerät) ---------- */
-const LNK="ap-acc";let LNPEND=false,LNM="login",LNBUSY=false,LNBR="";
+const LNK="ap-acc";let LNPEND=false,LNM="login",LNBUSY=false,LNBR="",LNAFTER=null;
 P.user='<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6.2 7.5-6.2s6.6 2.2 7.5 6.2"/>';
 P.eye='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>';
 P.eyeo='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>';
 function lnAcc(){try{const x=JSON.parse(localStorage.getItem(LNK)||"null");return x&&typeof x==="object"&&x.mail?x:null}catch(e){return null}}
-function lnIn(){const a=lnAcc();return!!(a&&a.on)}
+function lnIn(){const a=lnAcc();return!!(a&&a.on!==0)}
 function lnSet(on){const a=lnAcc();if(!a)return;a.on=on?1:0;try{localStorage.setItem(LNK,JSON.stringify(a))}catch(e){}}
 function lnOk(){try{localStorage.setItem("ap-t","1");localStorage.removeItem("ap-t");return true}catch(e){return false}}
 const LNARROW='<svg viewBox="22 16 56 68" aria-hidden="true"><defs><linearGradient id="lnw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfcfd4"/></linearGradient></defs><path d="M50 19 L75.5 79.5 Q76.5 82 74 80.8 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z" fill="url(#lnw)" stroke="url(#lnw)" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 19 L50 69 L26 80.8 Q23.5 82 24.5 79.5 Z" fill="#000" opacity=".12"/></svg>';
@@ -1354,14 +1378,14 @@ function lnForm(){const a=lnAcc(),reg=LNM==="reg";
   '<p class="lnM" id="ln_e" role="alert"></p><button class="lnB" type="submit" id="ln_b">'+(reg?"Konto erstellen":"Anmelden")+'</button>'+(reg?'<p class="lnM i" style="text-align:center;margin:2px 0 10px">Dein Konto wird nur auf diesem Gerät gespeichert. Geschützt wird es durch deinen Code.</p>':'<button type="button" class="lnL" data-ln="forgot">Andere E-Mail?</button>')}
 function lnBrPick(){return'<div class="lnBr" id="ln_br_w" role="radiogroup" aria-label="Deine Branche"><span class="lnBl">Deine Branche</span><div>'+BRK.map(k=>'<button type="button" data-ln="br" data-v="'+k+'" role="radio" aria-checked="'+(LNBR===k)+'">'+I(BR[k].ic,26)+'<span>'+BR[k].l+'</span></button>').join("")+'</div></div>'}
 function lnFoot(){const a=lnAcc();return LNM==="reg"?(a?'<span>Doch nicht?</span><button type="button" data-ln="login">Zur Anmeldung</button>':'<span>Schon ein Konto?</span><button type="button" data-ln="login">Anmelden</button>'):'<span>Noch keinen Account?</span><button type="button" data-ln="reg">Registrieren</button>'}
-function lnOpen(o){o=o||{};if(!lnOk())return false;LNM=lnAcc()?"login":"reg";LNBUSY=false;LNBR=S&&S.branche||"";let el=$("lnx");if(!el){el=document.createElement("div");el.id="lnx";el.setAttribute("role","dialog");el.setAttribute("aria-label","Anmeldung");document.body.appendChild(el)}
+function lnOpen(o){o=o||{};if(!lnOk())return false;LNM=lnAcc()?"login":"reg";LNBUSY=false;LNAFTER=o.after||null;LNBR=S&&S.branche||"";let el=$("lnx");if(!el){el=document.createElement("div");el.id="lnx";el.setAttribute("role","dialog");el.setAttribute("aria-label","Anmeldung");document.body.appendChild(el)}
   const t=lnText();el.className="lnx"+(o.delay&&$("spl")?" dl":"");
-  el.innerHTML='<div class="lnI"><div class="lnA">'+LNARROW+'</div><h1 class="lnH" id="ln_h">'+esc(t[0])+'</h1><p class="lnP" id="ln_s">'+esc(t[1])+'</p><form class="lnC" id="ln_f" novalidate>'+lnForm()+'</form><div class="lnS" id="ln_ft">'+lnFoot()+'</div></div>';
+  el.innerHTML='<div class="lnBg" aria-hidden="true"><i></i><i></i><i></i></div><div class="lnI"><div class="lnA">'+LNARROW+'</div><h1 class="lnH" id="ln_h">'+esc(t[0])+'</h1><p class="lnP" id="ln_s">'+esc(t[1])+'</p><form class="lnC" id="ln_f" novalidate>'+lnForm()+'</form><div class="lnS" id="ln_ft">'+lnFoot()+'</div><p class="lnT">'+I("lock",14)+'Einmal anmelden, dann bleibst du angemeldet.</p></div>';
   document.body.classList.add("locked");return true}
-function lnSwitch(m){LNM=m;const t=lnText(),h=$("ln_h"),s=$("ln_s"),f=$("ln_f"),ft=$("ln_ft");h.textContent=t[0];s.textContent=t[1];f.innerHTML=lnForm();ft.innerHTML=lnFoot();[h,s,f,ft].forEach(x=>{x.classList.remove("lsw");void x.offsetWidth;x.classList.add("lsw")})}
+function lnSwitch(m){LNM=m;const X=$("lnx");if(X)X.classList.add("sw");const t=lnText(),h=$("ln_h"),s=$("ln_s"),f=$("ln_f"),ft=$("ln_ft");h.textContent=t[0];s.textContent=t[1];f.innerHTML=lnForm();ft.innerHTML=lnFoot();[h,s,f,ft].forEach(x=>{x.classList.remove("lsw");void x.offsetWidth;x.classList.add("lsw")})}
 function lnErr(t,ids){const f=$("ln_f"),e=$("ln_e");e.className="lnM";e.textContent=t;document.querySelectorAll(".lnF.bad").forEach(x=>x.classList.remove("bad"));(ids||[]).forEach(i=>{const w=$(i+"_w");if(w)w.classList.add("bad")});f.classList.remove("err");void f.offsetWidth;f.classList.add("err");try{navigator.vibrate&&navigator.vibrate([40,30,40])}catch(x){}}
-function lnDone(){const b=$("ln_b");b.innerHTML='<span class="spin"></span>';setTimeout(()=>{b.innerHTML=I("check",26);try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}setTimeout(lnClose,380)},520)}
-function lnClose(){const el=$("lnx");if(!el)return;el.removeAttribute("id");el.classList.add("out");document.body.classList.remove("locked");if(!RM){document.body.classList.add("reveal");setTimeout(()=>document.body.classList.remove("reveal"),1000);if(V.mode==="app"){V.st=[];V.n="home";V.p={};ANIM="vt";render();window.scrollTo(0,0)}}setTimeout(()=>el.remove(),950)}
+function lnDone(){const b=$("ln_b");b.classList.add("busy");b.innerHTML='<span class="spin"></span>';setTimeout(()=>{b.classList.add("ok");b.innerHTML=I("check",26);try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}setTimeout(lnClose,380)},520)}
+function lnClose(){const el=$("lnx");if(!el)return;const af=LNAFTER;LNAFTER=null;if(af)setTimeout(af,RM?50:700);el.removeAttribute("id");el.classList.add("out");document.body.classList.remove("locked");if(!RM){document.body.classList.add("reveal");setTimeout(()=>document.body.classList.remove("reveal"),1000);if(V.mode==="app"){V.st=[];V.n="home";V.p={};ANIM="vt";render();window.scrollTo(0,0)}}setTimeout(()=>el.remove(),950)}
 async function lnSubmit(){if(LNBUSY)return;const reg=LNM==="reg",m=($("ln_m").value||"").trim().toLowerCase(),n=reg?($("ln_n").value||"").trim():"";
   if(reg&&!n)return lnErr("Bitte gib deinen Namen ein.",["ln_n"]);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return lnErr("Bitte gib eine gültige E-Mail-Adresse ein.",["ln_m"]);
@@ -1379,6 +1403,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-ln]");if(!
   if(k==="br"){LNBR=b.dataset.v;document.querySelectorAll(".lnBr button").forEach(x=>x.setAttribute("aria-checked",String(x===b)));const w=$("ln_br_w");if(w)w.classList.remove("bad");const e2=$("ln_e");if(e2&&/Branche/.test(e2.textContent))e2.textContent="";try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}return}
   if(k==="forgot"){const e2=$("ln_e");e2.className="lnM i";e2.innerHTML='Auf diesem Gerät ist ein Konto mit einer anderen E-Mail gespeichert. Du kannst ein neues Konto anlegen. Deine Kunden und Belege bleiben erhalten.<button type="button" data-ln="reg">Neues Konto anlegen</button>';return}
   if(k==="reset"){try{localStorage.removeItem(LNK)}catch(x){}lnSwitch("reg");return}},true);
+function R_legal(){return'<h1 class="lt">Rechtliches</h1><p class="sub">Impressum, Datenschutz und AGB.</p><div class="empty">Noch keine Inhalte.</div>'}
 function R_acct(){const a=lnAcc();if(!a)return'<h1 class="lt">Konto</h1><div class="empty">Kein Konto auf diesem Gerät.</div><div class="bs"><button class="btn" data-a="lnreg">Konto erstellen</button></div>';
   return'<div class="prof"><span class="av">'+esc(ini(a.name))+'</span><h1 class="lt">'+esc(a.name)+'</h1><p class="sub">'+esc(a.mail)+'</p></div><div class="grp" style="margin-top:18px"><div class="cell"><div class="cm"><div class="t2" style="margin:0">Angelegt am</div><div class="t1">'+de(a.since)+'</div></div></div><div class="cell"><div class="cm"><div class="t2" style="margin:0">Branche</div><div class="t1">'+(BR[S.branche]?BR[S.branche].l:"Noch nicht gewählt")+'</div></div></div><div class="cell"><div class="cm"><div class="t2" style="margin:0">Gespeichert</div><div class="t1">Nur auf diesem Gerät</div></div></div></div>'+
   '<div class="bs"><button class="btn s" data-a="lnout">Abmelden</button><button class="btn d" data-a="lndel">Konto von diesem Gerät löschen</button></div><p class="ft">Du bleibst auf diesem Gerät angemeldet, bis du dich abmeldest. Beim Löschen des Kontos bleiben Kunden, Belege und Einstellungen erhalten.</p>'}
@@ -1394,7 +1419,8 @@ if(SA){PERR="nodb";DL={save:async o=>{const ty=/\.pdf$/i.test(o.filename)?"appli
   anchor();return{status:"saved"}}}}
 D=webDict();wireD();
 render();
-if(V.mode==="app"){const L=lkLoad();LNPEND=!!L&&lnOk()&&!lnIn();if(L&&L.h)lkOpen("enter",{delay:1});else if(L&&!L.skip)lkOpen("set1",{delay:1,after:()=>{if(BIOOK&&!$("lnx"))toast("Code gespeichert",0,{l:bioName()+" nutzen",f:bioSetup})}});else if(LNPEND){LNPEND=false;lnOpen({delay:true})}}
+if(V.mode==="app"){const L=lkLoad(),need=!!L&&lnOk()&&!lnIn(),set1=o=>lkOpen("set1",Object.assign({after:()=>{if(BIOOK&&!$("lnx"))toast("Code gespeichert",0,{l:bioName()+" nutzen",f:bioSetup})}},o));
+  if(L&&L.h){LNPEND=need;lkOpen("enter",{delay:1})}else if(need)lnOpen({delay:true,after:L.skip?null:()=>set1({})});else if(L&&!L.skip)set1({delay:1})}
 (async()=>{try{if(!(window.claude&&claude.use))return;
   initDb();
   claude.use("downloads").then(x=>{DL=x;if(V.n==="doc"||V.n==="data")render()}).catch(()=>{});
